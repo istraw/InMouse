@@ -2,6 +2,32 @@ import XCTest
 @testable import StrokeMouse
 
 final class GestureTargetScreenGeometryTests: XCTestCase {
+    func testSecondaryScreenUsesActualMenuBarWhenVisibleFrameIsStale() {
+        let primary = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let secondary = CGRect(x: -215, y: 982, width: 1920, height: 1080)
+        let bars = [CGRect(x: -215, y: -1080, width: 1920, height: 35),
+                    CGRect(x: -215, y: -1080, width: 1920, height: 30),
+                    CGRect(x: 0, y: 0, width: 1512, height: 33)]
+        XCTAssertEqual(GestureTargetScreenGeometry.maximizedAXFrame(
+            visibleFrame: secondary, zeroScreenFrame: primary, menuBarFrames: bars
+        ), CGRect(x: -215, y: -1050, width: 1920, height: 1050))
+        // Once visibleFrame contains the menu bar, its shadow must not shrink it again.
+        XCTAssertEqual(GestureTargetScreenGeometry.maximizedAXFrame(
+            visibleFrame: CGRect(x: -215, y: 982, width: 1920, height: 1050),
+            zeroScreenFrame: primary, menuBarFrames: bars
+        ), CGRect(x: -215, y: -1050, width: 1920, height: 1050))
+    }
+
+    func testMenuBarCorrectionIgnoresOtherDisplaysAndPartialWidthMenus() {
+        let primary = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let visible = CGRect(x: -215, y: 982, width: 1920, height: 1080)
+        let bars = [CGRect(x: 0, y: 0, width: 1512, height: 33),
+                    CGRect(x: -215, y: -1080, width: 300, height: 400)]
+        XCTAssertEqual(GestureTargetScreenGeometry.maximizedAXFrame(
+            visibleFrame: visible, zeroScreenFrame: primary, menuBarFrames: bars
+        ), CGRect(x: -215, y: -1080, width: 1920, height: 1080))
+    }
+
     func testSelectsSecondaryScreenAndCentersUsingQuartzCoordinates() throws {
         let primary = CGRect(x: 0, y: 0, width: 1_440, height: 900)
         let secondary = CGRect(x: 1_440, y: -180, width: 1_920, height: 1_080)

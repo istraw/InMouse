@@ -43,7 +43,8 @@ extension MacGestureTargetSystemClient {
                 guard geometry.screens.count > 1 else { throw WindowLayoutError.noOtherScreen }
                 let next = geometry.screens[(geometry.index + 1) % geometry.screens.count]
                 let nextFrame = GestureTargetScreenGeometry.maximizedAXFrame(
-                    visibleFrame: next.visibleFrame, zeroScreenFrame: geometry.screens[0].frame
+                    visibleFrame: next.visibleFrame, zeroScreenFrame: geometry.screens[0].frame,
+                    menuBarFrames: self.frameResizer.ax.menuBarFrames()
                 )
                 // Preserve relative placement and size across displays with different resolutions.
                 destination = CGRect(
@@ -84,7 +85,8 @@ extension MacGestureTargetSystemClient {
             throw GestureTargetError.noScreens
         }
         return (screens, index, GestureTargetScreenGeometry.maximizedAXFrame(
-            visibleFrame: screens[index].visibleFrame, zeroScreenFrame: first.frame
+            visibleFrame: screens[index].visibleFrame, zeroScreenFrame: first.frame,
+            menuBarFrames: frameResizer.ax.menuBarFrames()
         ))
     }
 

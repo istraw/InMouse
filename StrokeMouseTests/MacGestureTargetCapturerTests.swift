@@ -298,6 +298,45 @@ final class MacGestureTargetCapturerTests: XCTestCase {
         XCTAssertEqual(system.attributeReads.filter { $0 == .copyParent }.count, 1)
     }
 
+    func testWindowlessHitResolvesUniqueVisibleWindow() throws {
+        let system = try makeSystem()
+        system.containingWindowError = GestureTargetError.axOperationFailed(
+            operation: .copyContainingWindow, code: .noValue
+        )
+        system.hitRole = "AXApplication"
+        let descriptor = GestureTargetWindowDescriptor(
+            windowNumber: 42, processIdentifier: system.application.processIdentifier,
+            bounds: CGRect(x: 10, y: 20, width: 800, height: 600)
+        )
+        system.pointerWindow = descriptor
+        system.applicationWindows = [system.windowElement]
+        system.windowFrames = [descriptor.bounds]
+        let context = try MacGestureTargetCapturer(system: system).capture(
+            policies: [.windowUnderPointer], at: CGPoint(x: 50, y: 60)
+        ).windowUnderPointer.requireContext()
+        XCTAssertNotNil(context.window)
+        XCTAssertEqual(system.validatedWindows, [descriptor])
+    }
+
+    func testWindowlessHitDoesNotRetargetAnotherProcess() throws {
+        let system = try makeSystem()
+        system.containingWindowError = GestureTargetError.axOperationFailed(
+            operation: .copyContainingWindow, code: .noValue
+        )
+        system.hitRole = "AXApplication"
+        system.pointerWindow = GestureTargetWindowDescriptor(
+            windowNumber: 42, processIdentifier: system.application.processIdentifier + 1,
+            bounds: CGRect(x: 10, y: 20, width: 800, height: 600)
+        )
+        let result = MacGestureTargetCapturer(system: system).capture(
+            policies: [.windowUnderPointer], at: .zero
+        ).windowUnderPointer
+        guard case .unavailable(.processMismatch) = result else {
+            return XCTFail("A changed window owner must not retarget the action")
+        }
+        XCTAssertTrue(system.applicationWindowLookups.isEmpty)
+    }
+
     func testExcessiveParentDepthFailsExplicitly() throws {
         let system = try makeSystem()
         system.containingWindowError = GestureTargetError.axOperationFailed(

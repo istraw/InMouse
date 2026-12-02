@@ -62,6 +62,36 @@ final class WindowMaximizerTests: XCTestCase {
         XCTAssertEqual(ax.frame, destination)
     }
 
+    func testMaximizeCompletesPartialAXWritesWithinOneAction() async throws {
+        let ax = RecordingWindowAX()
+        let original = ax.frame
+        let constrained = CGRect(origin: original.origin, size: CGSize(width: 1_000, height: 700))
+        var action = maximizer(ax)
+        let write = action.ax.setValue
+        var writes: [String] = []
+        action.ax.setValue = { window, attribute, value in
+            writes.append(attribute as String)
+            switch writes.count {
+            case 1:
+                ax.frame = constrained
+                return .success
+            case 2, 3:
+                // Finder can acknowledge both writes while still applying the first size.
+                return .success
+            default:
+                return write(window, attribute, value)
+            }
+        }
+        let system = MacGestureTargetSystemClient()
+        try await system.maximizeWindow(ax.window, to: destination, using: action)
+        XCTAssertEqual(ax.frame, destination)
+        XCTAssertEqual(writes, [kAXSizeAttribute, kAXPositionAttribute, kAXSizeAttribute,
+                                kAXPositionAttribute, kAXSizeAttribute])
+        XCTAssertEqual(system.previousFrames.first?.frame, original)
+        try await system.restoreWindowFrame(ax.window, using: action)
+        XCTAssertEqual(ax.frame, original)
+    }
+
     func testConstrainedSizeDoesNotReportSuccess() async {
         let ax = RecordingWindowAX()
         ax.appliedFrame = CGRect(x: destination.minX, y: destination.minY, width: 800, height: 600)
@@ -70,7 +100,7 @@ final class WindowMaximizerTests: XCTestCase {
             XCTFail("Expected constrained window to fail verification")
         } catch GestureTargetError.windowMaximizeFailed {
         } catch { XCTFail("Unexpected error: \(error)") }
-        XCTAssertEqual(ax.writes, [kAXSizeAttribute, kAXPositionAttribute, kAXSizeAttribute])
+        XCTAssertEqual(ax.writes, [kAXSizeAttribute, kAXPositionAttribute, kAXSizeAttribute, kAXSizeAttribute])
     }
 
     func testNativeFillUsesOneCommandAndNeverWritesIntermediateFrames() async throws {
@@ -87,6 +117,43 @@ final class WindowMaximizerTests: XCTestCase {
         XCTAssertEqual(commands, ["_zoomFill:"])
         XCTAssertTrue(ax.writes.isEmpty)
         XCTAssertEqual(ax.frame, destination)
+    }
+
+    func testAcknowledgedButIgnoredNativeFillFallsBackToDirectResize() async throws {
+        let ax = RecordingWindowAX()
+        let original = ax.frame
+        var action = maximizer(ax)
+        action.nativeCommand = { _, _ in true }
+        let system = MacGestureTargetSystemClient()
+        try await system.maximizeWindow(ax.window, to: destination, using: action)
+        XCTAssertEqual(ax.frame, destination)
+        XCTAssertTrue(system.nativeFilledWindows.isEmpty)
+        XCTAssertEqual(system.previousFrames.first?.frame, original)
+        XCTAssertEqual(ax.writes, [kAXSizeAttribute, kAXPositionAttribute, kAXSizeAttribute])
+        try await system.restoreWindowFrame(ax.window, using: action)
+        XCTAssertEqual(ax.frame, original)
+    }
+
+    func testPartialNativeFillDoesNotCountAsMaximized() async throws {
+        let ax = RecordingWindowAX()
+        var action = maximizer(ax)
+        action.nativeCommand = { _, _ in
+            ax.frame = CGRect(origin: self.destination.origin, size: CGSize(width: 900, height: 600))
+            return true
+        }
+        let native = try await action.maximize(ax.window, to: destination)
+        XCTAssertFalse(native)
+        XCTAssertEqual(ax.frame, destination)
+        XCTAssertFalse(ax.writes.isEmpty)
+    }
+
+    func testNativeFillWithSystemMarginsRemainsNative() async throws {
+        let ax = RecordingWindowAX()
+        var action = maximizer(ax)
+        action.nativeCommand = { _, _ in ax.frame = self.destination.insetBy(dx: 8, dy: 8); return true }
+        let native = try await action.maximize(ax.window, to: destination)
+        XCTAssertTrue(native)
+        XCTAssertTrue(ax.writes.isEmpty)
     }
 
     func testSystemLayoutUsesNativeCommandWithoutGeometryWrites() async throws {
@@ -167,6 +234,17 @@ final class WindowMaximizerTests: XCTestCase {
             XCTFail("Expected failed position write")
         } catch { }
         XCTAssertEqual(events, ["begin", "end"])
+    }
+
+    func testImmediateChangeRestoresModeWhenAXErrorStillChangesValue() {
+        var enhanced = true
+        let finish = WindowNativeFrameCommands.beginImmediateChange(
+            readEnhancedInterface: { enhanced },
+            setEnhancedInterface: { enhanced = $0; return .notImplemented }
+        )
+        XCTAssertFalse(enhanced)
+        finish()
+        XCTAssertTrue(enhanced)
     }
 
     func testTransientFrameMatchDoesNotCountAsCompletedResize() async {

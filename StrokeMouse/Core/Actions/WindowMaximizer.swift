@@ -29,6 +29,17 @@ struct WindowFrameAXClient {
     var setValue: (AXUIElement, CFString, AXValue) -> AXError = {
         AXUIElementSetAttributeValue($0, $1, $2)
     }
+    var menuBarFrames: () -> [CGRect] = {
+        guard let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else { return [] }
+        return windows.compactMap { info in
+            guard info[kCGWindowLayer as String] as? Int == NSWindow.Level.mainMenu.rawValue,
+                  (info[kCGWindowAlpha as String] as? Double ?? 1) > 0,
+                  let bounds = info[kCGWindowBounds as String] as? [String: Any],
+                  let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary),
+                  frame.width > 0, frame.height > 0 else { return nil }
+            return frame
+        }
+    }
 
     func requireWritable(_ window: AXUIElement, attribute: CFString) throws {
         let (result, writable) = isSettable(window, attribute)
@@ -68,17 +79,46 @@ struct WindowMaximizer {
 
     @discardableResult
     func maximize(_ window: AXUIElement, to frame: CGRect) async throws -> Bool {
-        if Self.framesMatch(try ax.readFrame(window), frame) { return false }
+        var initial = try ax.readFrame(window)
+        if Self.framesMatch(initial, frame) { return false }
         if nativeCommand(window, "_zoomFill:") {
             // Fill owns its animation and its menu-bar/Dock/margin geometry.
             // Do not interrupt it with AX position/size writes.
-            try await waitForNativeFrame(window)
-            return true
+            do {
+                try await waitForNativeFrame(window)
+                initial = try ax.readFrame(window)
+                if Self.framesMatch(initial, frame) || Self.framesMatch(initial, frame.insetBy(dx: 8, dy: 8)) {
+                    return true
+                }
+                Self.layoutLogger.notice("Native fill did not apply the requested frame; using direct resize: requested=\(NSStringFromRect(frame), privacy: .public), actual=\(NSStringFromRect(initial), privacy: .public)")
+            } catch GestureTargetError.windowMaximizeFailed {
+                Self.layoutLogger.notice("Native fill did not settle; using direct resize")
+                initial = try ax.readFrame(window)
+            }
         }
         try ax.requireWritable(window, attribute: kAXPositionAttribute as CFString)
         try ax.requireWritable(window, attribute: kAXSizeAttribute as CFString)
         try writeImmediateFrame(window, frame: frame, resize: true)
-        try await waitForFrame(window, expected: frame)
+        do {
+            try await waitForFrame(window, expected: frame)
+        } catch GestureTargetError.windowMaximizeFailed {
+            var actual = try ax.readFrame(window)
+            guard !Self.framesMatch(actual, initial) else { throw GestureTargetError.windowMaximizeFailed }
+            // Some windows apply only the first of consecutive AX writes. Move
+            // to the destination before retrying a size constrained by the old origin.
+            let needsMove = !Self.originsMatch(actual, frame)
+            if needsMove {
+                try writeImmediateFrame(window, frame: frame, resize: false)
+                actual = try await waitForFrame(window) { Self.originsMatch($0, frame) }
+            }
+            if !sizeMatches(actual.size, frame.size) {
+                // AX can report the new origin before the window finishes moving.
+                // Allow its animation to complete before sending the final resize.
+                if needsMove { try await Task.sleep(for: .milliseconds(400)) }
+                try writeImmediateFrame(window, frame: frame, resize: true, move: false)
+            }
+            try await waitForFrame(window, expected: frame)
+        }
         return false
     }
 
@@ -103,7 +143,7 @@ struct WindowMaximizer {
         try await applyLayout(window, to: frame)
     }
 
-    private func writeImmediateFrame(_ window: AXUIElement, frame: CGRect, resize: Bool) throws {
+    private func writeImmediateFrame(_ window: AXUIElement, frame: CGRect, resize: Bool, move: Bool = true) throws {
         var origin = frame.origin
         var size = frame.size
         guard let position = AXValueCreate(.cgPoint, &origin),
@@ -115,8 +155,8 @@ struct WindowMaximizer {
         // A resize can be constrained by the old screen/position. Apply the
         // destination size on both sides of the move, without polling between
         // writes or saving intermediate animation frames as restore points.
-        if resize { try ax.write(window, attribute: kAXSizeAttribute as CFString, value: dimensions) }
-        try ax.write(window, attribute: kAXPositionAttribute as CFString, value: position)
+        if resize && move { try ax.write(window, attribute: kAXSizeAttribute as CFString, value: dimensions) }
+        if move { try ax.write(window, attribute: kAXPositionAttribute as CFString, value: position) }
         if resize { try ax.write(window, attribute: kAXSizeAttribute as CFString, value: dimensions) }
     }
 
@@ -199,15 +239,19 @@ struct WindowMaximizer {
     }
 
     private func waitForFrame(_ window: AXUIElement, expected: CGRect) async throws {
+        _ = try await waitForFrame(window) { Self.framesMatch($0, expected) }
+    }
+
+    private func waitForFrame(_ window: AXUIElement, matching: (CGRect) -> Bool) async throws -> CGRect {
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: completionTimeout)
         var matchingSince: ContinuousClock.Instant?
         while true {
-            let matches = Self.framesMatch(try ax.readFrame(window), expected)
+            let actual = try ax.readFrame(window)
             let now = clock.now
-            if matches {
+            if matching(actual) {
                 if matchingSince == nil { matchingSince = now }
-                if let matchingSince, matchingSince.duration(to: now) >= frameStabilityInterval { return }
+                if let matchingSince, matchingSince.duration(to: now) >= frameStabilityInterval { return actual }
             } else {
                 matchingSince = nil
             }
@@ -216,9 +260,12 @@ struct WindowMaximizer {
         }
     }
 
+    private static func originsMatch(_ actual: CGRect, _ expected: CGRect) -> Bool {
+        abs(actual.minX - expected.minX) <= 2 && abs(actual.minY - expected.minY) <= 2
+    }
+
     static func framesMatch(_ actual: CGRect, _ expected: CGRect) -> Bool {
-        abs(actual.minX - expected.minX) <= 2
-            && abs(actual.minY - expected.minY) <= 2
+        originsMatch(actual, expected)
             && abs(actual.width - expected.width) <= 2
             && abs(actual.height - expected.height) <= 2
     }
@@ -237,7 +284,8 @@ extension MacGestureTargetSystemClient {
                 for: appKitFrame, screenFrames: screens.map(\.frame)
             ) else { throw GestureTargetError.noScreens }
             return GestureTargetScreenGeometry.maximizedAXFrame(
-                visibleFrame: screens[index].visibleFrame, zeroScreenFrame: zeroScreen.frame
+                visibleFrame: screens[index].visibleFrame, zeroScreenFrame: zeroScreen.frame,
+                menuBarFrames: self.frameResizer.ax.menuBarFrames()
             )
         }
     }
@@ -251,7 +299,7 @@ extension MacGestureTargetSystemClient {
 /// Menu commands act on the focused window, so never use them for a different
 /// frozen target or activate an application merely to make the command work.
 @MainActor
-private enum WindowNativeFrameCommands {
+enum WindowNativeFrameCommands {
     static func perform(_ window: AXUIElement, identifier: String) -> Bool {
         guard #available(macOS 15, *) else { return false }
         var pid: pid_t = 0
@@ -273,9 +321,23 @@ private enum WindowNativeFrameCommands {
         guard AXUIElementGetPid(window, &pid) == .success else { return {} }
         let app = AXUIElementCreateApplication(pid)
         let attribute = "AXEnhancedUserInterface" as CFString
-        guard copy(app, "AXEnhancedUserInterface") as? Bool == true,
-              AXUIElementSetAttributeValue(app, attribute, kCFBooleanFalse) == .success else { return {} }
-        return { AXUIElementSetAttributeValue(app, attribute, kCFBooleanTrue) }
+        return beginImmediateChange(
+            readEnhancedInterface: { copy(app, attribute as String) as? Bool },
+            setEnhancedInterface: { enabled in
+                AXUIElementSetAttributeValue(app, attribute, enabled ? kCFBooleanTrue : kCFBooleanFalse)
+            }
+        )
+    }
+
+    static func beginImmediateChange(
+        readEnhancedInterface: () -> Bool?,
+        setEnhancedInterface: @escaping (Bool) -> AXError
+    ) -> () -> Void {
+        guard readEnhancedInterface() == true else { return {} }
+        let result = setEnhancedInterface(false)
+        // An AX error can be returned even when the application changes the value.
+        guard result == .success || readEnhancedInterface() == false else { return {} }
+        return { _ = setEnhancedInterface(true) }
     }
 
     private static func copy(_ element: AXUIElement, _ attribute: String) -> CFTypeRef? {

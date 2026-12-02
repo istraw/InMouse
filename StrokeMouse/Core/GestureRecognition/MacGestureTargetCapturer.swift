@@ -157,10 +157,27 @@ final class MacGestureTargetCapturer: GestureTargetCapturing,
         let window: AXUIElement?
         switch pointerHit {
         case .accessibility(let hit, _):
-            window = try optionalContainingWindow(
+            if let containing = try optionalContainingWindow(
                 of: hit,
                 expectedProcessIdentifier: processIdentifier
-            )
+            ) {
+                window = containing
+            } else {
+                // Some document views expose neither AXWindow nor a window ancestor.
+                // Resolve only the visible window at the original pointer location,
+                // then require a unique AX frame match within the same process.
+                do {
+                    let descriptor = try system.windowUnderPointer(at: location)
+                    guard descriptor.processIdentifier == processIdentifier else {
+                        throw GestureTargetError.processMismatch(
+                            expected: processIdentifier, actual: descriptor.processIdentifier
+                        )
+                    }
+                    window = try matchingWindow(for: descriptor)
+                } catch GestureTargetError.noElementAtPointer {
+                    window = nil
+                }
+            }
         case .window(let descriptor):
             window = try matchingWindow(for: descriptor)
         }
