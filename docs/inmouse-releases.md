@@ -15,7 +15,7 @@ InMouse 使用独立的 Sparkle Ed25519 更新签名、公钥及 `com.istraw.inm
 
 ## 本机构建
 
-在 `project.yml` 更新 `MARKETING_VERSION` 与 `CURRENT_PROJECT_VERSION` 后生成工程。Build 独立于展示版本，必须高于所有已发布构建号。当前版本为 **0.1.1（1015）**，旧的 0.1.1 草稿标签由本次正式版本替换，0.1.2 草稿标签删除。日常修改默认不自动发版，待用户明确要求后再统一发布。
+在 `project.yml` 更新 `MARKETING_VERSION` 与 `CURRENT_PROJECT_VERSION` 后生成工程。Build 独立于展示版本，必须高于所有已发布构建号。当前版本为 **0.1.3（1028）**。日常修改默认不自动发版，待用户明确要求后再统一发布。
 
 ```bash
 ./scripts/generate_project.sh
@@ -34,6 +34,13 @@ SPARKLE_PUBLIC_KEY='<项目公钥>' CODE_SIGN_IDENTITY='<签名证书>' ARCH=x86
 当前发布使用本机 Apple Development 证书签名，并使用独立 Ed25519 密钥签署更新档案；未进行 Apple 公证。首次从网络下载时，macOS 可能阻止启动，需要到“系统设置 → 隐私与安全性”允许打开。这与 Sparkle 更新包签名是两回事，不能宣称该包已通过 Developer ID 公证。
 
 若需要常规对外分发体验，后续须配置 Developer ID Application 证书与公证凭据，并保留现有 Sparkle 密钥。现有 GitHub Actions Release 工作流改为手动触发，仅在对应发布证书／公证 secrets 配好后使用；本地发布不导出 Apple 证书私钥到 GitHub。
+
+## 0.1.3（build 1028）
+
+- 改善 EX Mini 等应用中的右键短按回放，减少画板菜单无法弹出的情况。
+- 鼠标指针下的窗口优先按窗口编号匹配，避免辅助功能返回旧坐标时定位失败。
+- 轨迹使用设置中的线宽和透明度，移除额外光晕，起点填充和描边可以分别设置颜色与透明度，也可关闭描边。
+- 进入同步页时自动加载远端历史，备份成功后刷新列表，支持在独立窗口预览并确认恢复。自动加载历史不会开启自动备份或覆盖本机配置。
 
 ## 0.1.0 整合版：状态栏模式
 
