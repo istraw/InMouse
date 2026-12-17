@@ -294,11 +294,31 @@ final class MouseEventTap: @unchecked Sendable {
         guard let events = Self.makeReplayEvents(button: button, location: location) else {
             return false
         }
-        DispatchQueue.main.async {
-            events.down.post(tap: .cghidEventTap)
-            events.up.post(tap: .cghidEventTap)
-        }
+        Self.postReplayEvents(events) { $0.post(tap: .cgSessionEventTap) }
         return true
+    }
+
+    // Keep pairs ordered even when another short click arrives during the hold.
+    // Never wait on the input tap or the main thread.
+    private static let replayQueue = DispatchQueue(
+        label: "InMouse.clickReplay", qos: .userInteractive
+    )
+
+    static func postReplayEvents(
+        _ events: (down: CGEvent, up: CGEvent),
+        post: @escaping (CGEvent) -> Void
+    ) {
+        replayQueue.async {
+            // Stay downstream of HID utilities that may strip the replay marker.
+            events.down.timestamp = DispatchTime.now().uptimeNanoseconds
+            post(events.down)
+            if events.down.type == .rightMouseDown {
+                // Give web views time to process the press while it is still down.
+                Thread.sleep(forTimeInterval: 0.025)
+            }
+            events.up.timestamp = DispatchTime.now().uptimeNanoseconds
+            post(events.up)
+        }
     }
 
     func replayScroll(_ event: CGEvent) {

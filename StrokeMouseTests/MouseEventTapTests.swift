@@ -133,6 +133,21 @@ final class MouseEventTapTests: XCTestCase {
         XCTAssertEqual(offeredLocation, down.location)
     }
 
+    func testRightClickReplayHasDistinctPressAndReleaseTimes() throws {
+        let events = try XCTUnwrap(MouseEventTap.makeReplayEvents(button: .right, location: .zero))
+        let released = expectation(description: "Right click released")
+        var types: [CGEventType] = []
+        MouseEventTap.postReplayEvents(events) { event in
+            types.append(event.type)
+            if event.type == .rightMouseUp {
+                XCTAssertEqual(types, [.rightMouseDown, .rightMouseUp])
+                XCTAssertGreaterThanOrEqual(event.timestamp, events.down.timestamp + 20_000_000)
+                released.fulfill()
+            }
+        }
+        wait(for: [released], timeout: 2)
+    }
+
     func testTaggedReplayEventsPassThroughWithoutBeingObserved() throws {
         let tap = MouseEventTap()
         tap.watchedButtons = [.right]
