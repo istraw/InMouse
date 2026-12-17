@@ -475,6 +475,7 @@ final class ConfigurationSync {
         let currentHash = try currentContentHash()
         lastObservedContentHash = currentHash
         state.hasPendingBackup = currentHash != contentHash
+        history.firstPageLoadedAt = nil
         state.lastSuccess = configuration.lastSuccess
         state.lastFailure = nil
         state.activity = .idle
@@ -482,6 +483,19 @@ final class ConfigurationSync {
         if state.hasPendingBackup {
             scheduleDebouncedBackup()
         }
+    }
+
+    /// Listing also downloads each snapshot for inspection. Reuse a recent
+    /// first page, including an empty one, when switching tabs repeatedly.
+    func loadHistoryIfNeeded() async {
+        guard state.connection?.hasStoredProviderSecret == true,
+              !state.isBusy, !isLocalCredentialStateUncertain
+        else { return }
+        if let loaded = history.firstPageLoadedAt,
+           (0..<60).contains(now().timeIntervalSince(loaded)) {
+            return
+        }
+        _ = await handle(.loadHistory(BackupHistoryQuery(limit: 20)))
     }
 
     private func loadHistory(_ query: BackupHistoryQuery) async throws {
@@ -494,7 +508,7 @@ final class ConfigurationSync {
         do {
             page = try await remote.listHistory(query)
         } catch BackupRemoteError.notConfigured {
-            history = BackupHistoryState()
+            history = BackupHistoryState(firstPageLoadedAt: now())
             state.activity = .idle
             drainQueuedBackupIfNeeded()
             return
@@ -544,6 +558,7 @@ final class ConfigurationSync {
             }
         }
         if query.cursor == nil {
+            history.firstPageLoadedAt = now()
             history.items = inspected
         } else {
             var known = Set(history.items.map(\.id))

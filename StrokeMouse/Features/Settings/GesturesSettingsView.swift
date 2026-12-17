@@ -1709,7 +1709,6 @@ private struct GestureMiniPreview: View {
     var isEnabled: Bool = true
 
     @AppStorage(PreferenceKey.hudLineColor) private var lineColorHex = Constants.defaultHUDLineColorHex
-    @AppStorage(PreferenceKey.hudShowStartPoint) private var showStartPoint = true
     @AppStorage(PreferenceKey.hudLineWidth) private var lineWidth = Double(Constants.defaultHUDLineWidth)
 
     private var lineColor: Color {
@@ -1721,10 +1720,6 @@ private struct GestureMiniPreview: View {
 
     private var strokeColor: Color {
         isEnabled ? lineColor : .secondary
-    }
-
-    private var startFillColor: Color {
-        isEnabled ? .red : .secondary
     }
 
     var body: some View {
@@ -1767,15 +1762,13 @@ private struct GestureMiniPreview: View {
                 )
             }
 
-            if showStartPoint {
-                let start = map(pts[0])
-                let r: CGFloat = 3.5
-                let circle = Path(ellipseIn: CGRect(x: start.x - r, y: start.y - r, width: r * 2, height: r * 2))
-                context.fill(circle, with: .color(startFillColor))
-                context.stroke(circle, with: .color(.white.opacity(isEnabled ? 0.9 : 0.5)), lineWidth: 1)
+            if let marker = context.resolveSymbol(id: 0) {
+                context.draw(marker, at: map(pts[0]))
             }
+        } symbols: {
+            GestureStartMarker(radius: 3.5, borderWidth: 1, isEnabled: isEnabled).tag(0)
         }
-        .id("\(lineColorHex)-\(showStartPoint)-\(lineWidth)-\(isEnabled)")
+        .id("\(lineColorHex)-\(lineWidth)-\(isEnabled)")
         .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .controlBackgroundColor)))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.quaternary, lineWidth: 1))
         .opacity(isEnabled ? 1 : 0.75)

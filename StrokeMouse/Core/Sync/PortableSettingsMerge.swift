@@ -27,6 +27,9 @@ extension PortableSettingsV1 {
         if let showLiveMatchHint {
             values["showLiveMatchHint"] = .bool(showLiveMatchHint)
         }
+        if let hudStartColor { values["hudStartColor"] = .string(hudStartColor) }
+        if let hudStartBorderEnabled { values["hudStartBorderEnabled"] = .bool(hudStartBorderEnabled) }
+        if let hudStartBorderColor { values["hudStartBorderColor"] = .string(hudStartBorderColor) }
         return values
     }
 
@@ -57,6 +60,15 @@ extension PortableSettingsV1 {
         result.hudLineWidth = try values.number("hudLineWidth")
         result.hudShowStartPoint = try values.bool("hudShowStartPoint")
         result.hudStartPointRadius = try values.number("hudStartPointRadius")
+        if values["hudStartColor"] != nil {
+            result.hudStartColor = try values.string("hudStartColor")
+        }
+        if values["hudStartBorderEnabled"] != nil {
+            result.hudStartBorderEnabled = try values.bool("hudStartBorderEnabled")
+        }
+        if values["hudStartBorderColor"] != nil {
+            result.hudStartBorderColor = try values.string("hudStartBorderColor")
+        }
         result.showMatchToast = try values.bool("showMatchToast")
         result.showMissToast = try values.bool("showMissToast")
         result.showLiveMismatchFeedback = try values.bool(

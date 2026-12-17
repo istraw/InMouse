@@ -142,36 +142,35 @@ enum DrawingStyle {
         }
     }
 
-    /// Start marker is always red (product requirement); only size/visibility is configurable.
-    static var startNSColor: NSColor { .systemRed }
-
-    static var startSwiftUIColor: Color { .red }
-
     static func snapshot(lineColorOverride: NSColor? = nil) -> Snapshot {
-        Snapshot(
+        let defaults = UserDefaults.standard
+        let start = defaults.string(forKey: PreferenceKey.hudStartColor)
+            ?? Constants.defaultHUDStartColorHex
+        let border = defaults.string(forKey: PreferenceKey.hudStartBorderColor)
+            ?? Constants.defaultHUDStartBorderColorHex
+        let bordered = defaults.object(forKey: PreferenceKey.hudStartBorderEnabled) as? Bool ?? true
+        return Snapshot(
             lineColor: lineColorOverride ?? lineNSColor,
             lineWidth: lineWidth,
             showStartPoint: showStartPoint,
             startPointRadius: startPointRadius,
-            startColor: startNSColor
+            startColor: color(fromHex: start) ?? .systemRed,
+            startBorderColor: bordered ? (color(fromHex: border) ?? .white) : nil
         )
     }
 
     struct Snapshot: Equatable, Sendable {
-        let lineColor: NSColor
+        private(set) var lineColor: NSColor
         let lineWidth: CGFloat
         let showStartPoint: Bool
         let startPointRadius: CGFloat
         let startColor: NSColor
+        let startBorderColor: NSColor?
 
         func withLineColor(_ color: NSColor) -> Snapshot {
-            Snapshot(
-                lineColor: color,
-                lineWidth: lineWidth,
-                showStartPoint: showStartPoint,
-                startPointRadius: startPointRadius,
-                startColor: startColor
-            )
+            var copy = self
+            copy.lineColor = color
+            return copy
         }
     }
 
@@ -193,7 +192,7 @@ enum DrawingStyle {
     static func color(fromHex hex: String) -> NSColor? {
         var s = hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         if s.hasPrefix("#") { s.removeFirst() }
-        guard s.count == 6 || s.count == 8 else { return nil }
+        guard (s.count == 6 || s.count == 8), s.allSatisfy(\.isHexDigit) else { return nil }
         var value: UInt64 = 0
         guard Scanner(string: s).scanHexInt64(&value) else { return nil }
         let r, g, b, a: CGFloat

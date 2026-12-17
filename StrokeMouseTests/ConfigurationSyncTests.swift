@@ -983,6 +983,38 @@ final class ConfigurationSyncTests: XCTestCase {
         )
     }
 
+    func testAutomaticHistoryCachesEmptyPageAndRefreshesAfterBackup() async throws {
+        let clock = TestClock()
+        let harness = try makeHarness(now: { clock.now() })
+        defer { harness.cleanup() }
+        let sync = harness.sync
+        await sync.loadHistoryIfNeeded()
+        XCTAssertNil(sync.state.lastFailure)
+        try await connect(sync, automatic: false)
+        await sync.loadHistoryIfNeeded()
+        await sync.loadHistoryIfNeeded()
+        let initial = await harness.remote.historyRequests
+        XCTAssertEqual(initial, 1)
+        XCTAssertTrue(sync.history.items.isEmpty)
+        XCTAssertNotNil(sync.history.firstPageLoadedAt)
+
+        assertSuccess(await sync.handle(.backupNow))
+        await sync.loadHistoryIfNeeded()
+        XCTAssertEqual(sync.history.items.count, 1)
+        let afterBackup = await harness.remote.historyRequests
+        XCTAssertEqual(afterBackup, 2)
+
+        assertSuccess(await sync.handle(.loadHistory(BackupHistoryQuery(limit: 20))))
+        let manual = await harness.remote.historyRequests
+        XCTAssertEqual(manual, 3)
+        clock.advance(by: 61)
+        await sync.loadHistoryIfNeeded()
+        let expired = await harness.remote.historyRequests
+        XCTAssertEqual(expired, 4)
+        let uploads = await harness.remote.storeCount()
+        XCTAssertEqual(uploads, 1)
+    }
+
     func testOversizedHistoryItemIsNotDownloaded() async throws {
         let harness = try makeHarness()
         defer { harness.cleanup() }
@@ -1458,6 +1490,7 @@ private actor RecordingBackupAdapter: BackupRemoteAdapter {
     private var activeStores = 0
     private var maximumActiveStores = 0
     private var reportedByteCount: Int?
+    private(set) var historyRequests = 0
     private var fetchAttempts = 0
 
     func validateConnection() async throws {}
@@ -1489,6 +1522,7 @@ private actor RecordingBackupAdapter: BackupRemoteAdapter {
     func listHistory(
         _ query: BackupHistoryQuery
     ) async throws -> BackupHistoryPage {
+        historyRequests += 1
         let start = query.cursor.flatMap(Int.init) ?? 0
         let ordered = documents.reversed()
         let page = Array(ordered.dropFirst(start).prefix(query.limit))

@@ -19,6 +19,10 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
     var hudLineWidth: Double
     var hudShowStartPoint: Bool
     var hudStartPointRadius: Double
+    // Older snapshots omit the marker style.
+    var hudStartColor: String?
+    var hudStartBorderEnabled: Bool?
+    var hudStartBorderColor: String?
     var showMatchToast: Bool
     var showMissToast: Bool
     var showLiveMismatchFeedback: Bool
@@ -81,6 +85,11 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
                 key: PreferenceKey.hudStartPointRadius,
                 fallback: Double(Constants.defaultHUDStartPointRadius)
             ),
+            hudStartColor: defaults.string(forKey: PreferenceKey.hudStartColor)
+                ?? Constants.defaultHUDStartColorHex,
+            hudStartBorderEnabled: bool(in: defaults, key: PreferenceKey.hudStartBorderEnabled, fallback: true),
+            hudStartBorderColor: defaults.string(forKey: PreferenceKey.hudStartBorderColor)
+                ?? Constants.defaultHUDStartBorderColorHex,
             showMatchToast: bool(
                 in: defaults,
                 key: PreferenceKey.showMatchToast,
@@ -154,6 +163,11 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
                 hudStartPointRadius
             )
         }
+        for case let color? in [hudStartColor, hudStartBorderColor] {
+            guard DrawingStyle.color(fromHex: color) != nil else {
+                throw PortableSettingsValidationError.invalidColor(color)
+            }
+        }
         guard DrawingStyle.color(fromHex: hudMismatchLineColor) != nil else {
             throw PortableSettingsValidationError.invalidColor(
                 hudMismatchLineColor
@@ -193,6 +207,12 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
         defaults.set(
             hudShowStartPoint,
             forKey: PreferenceKey.hudShowStartPoint
+        )
+        defaults.set(hudStartColor ?? Constants.defaultHUDStartColorHex, forKey: PreferenceKey.hudStartColor)
+        defaults.set(hudStartBorderEnabled ?? true, forKey: PreferenceKey.hudStartBorderEnabled)
+        defaults.set(
+            hudStartBorderColor ?? Constants.defaultHUDStartBorderColorHex,
+            forKey: PreferenceKey.hudStartBorderColor
         )
         defaults.set(
             hudStartPointRadius,

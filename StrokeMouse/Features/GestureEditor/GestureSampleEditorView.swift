@@ -264,11 +264,7 @@ private struct GestureSamplePathPreview: View {
                 )
 
                 if let start = points.first {
-                    Circle()
-                        .fill(DrawingStyle.startSwiftUIColor)
-                        .frame(width: 9, height: 9)
-                        .overlay(Circle().strokeBorder(.white, lineWidth: 1))
-                        .position(start)
+                    GestureStartMarker(radius: 4.5, borderWidth: 1).position(start)
                 }
 
                 terminalArrow(points)

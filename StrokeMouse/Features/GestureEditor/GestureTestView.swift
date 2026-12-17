@@ -801,13 +801,7 @@ private struct GesturePathPreview: View {
                     )
                 )
                 if let start = displayPoints.first {
-                    Circle()
-                        .fill(DrawingStyle.startSwiftUIColor)
-                        .frame(
-                            width: DrawingStyle.startPointRadius * 2,
-                            height: DrawingStyle.startPointRadius * 2
-                        )
-                        .position(start)
+                    GestureStartMarker().position(start)
                 }
                 if displayPoints.isEmpty {
                     Text(L10n.string("gestureTest.trackpadDrawWaiting"))

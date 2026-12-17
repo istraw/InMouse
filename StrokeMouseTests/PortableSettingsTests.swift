@@ -32,6 +32,7 @@ final class PortableSettingsTests: XCTestCase {
                 "menuBarIconStyle", "language", "pinnedGestureAppBundleIds",
                 "showGestureHUD", "includeGestureHUDInCaptures",
                 "directTrackpadEnabled", "hudLineColor", "hudLineWidth",
+                "hudStartColor", "hudStartBorderEnabled", "hudStartBorderColor",
                 "hudShowStartPoint", "hudStartPointRadius", "showMatchToast",
                 "showMissToast", "showLiveMismatchFeedback",
                 "hudMismatchLineColor", "showLiveMatchHint",
@@ -253,6 +254,29 @@ final class PortableSettingsTests: XCTestCase {
         ))
     }
 
+    func testStartMarkerMergeAndLegacyBackup() throws {
+        let defaults = makeDefaults()
+        defer { clear(defaults) }
+        let initial = PortableSettingsV1.capture(from: defaults)
+        seedPortableValues(in: defaults)
+        let custom = PortableSettingsV1.capture(from: defaults)
+        XCTAssertEqual(try initial.replacingMergeValues(custom.mergeValues), custom)
+
+        var legacy = custom
+        legacy.hudStartColor = nil
+        legacy.hudStartBorderEnabled = nil
+        legacy.hudStartBorderColor = nil
+        let decoded = try JSONDecoder().decode(PortableSettingsV1.self, from: JSONEncoder().encode(legacy))
+        XCTAssertEqual(try custom.replacingMergeValues(decoded.mergeValues), custom)
+        try decoded.apply(to: defaults)
+        let restored = PortableSettingsV1.capture(from: defaults)
+        XCTAssertEqual(restored.hudStartColor, Constants.defaultHUDStartColorHex)
+        XCTAssertEqual(restored.hudStartBorderEnabled, true)
+        XCTAssertEqual(restored.hudStartBorderColor, Constants.defaultHUDStartBorderColorHex)
+        legacy.hudStartBorderColor = "#FF00XX"
+        XCTAssertThrowsError(try legacy.apply(to: defaults))
+    }
+
     private func makeDefaults() -> UserDefaults {
         UserDefaults(suiteName: "PortableSettingsTests-\(UUID().uuidString)")!
     }
@@ -295,6 +319,9 @@ final class PortableSettingsTests: XCTestCase {
         defaults.set(6.0, forKey: PreferenceKey.hudLineWidth)
         defaults.set(false, forKey: PreferenceKey.hudShowStartPoint)
         defaults.set(9.0, forKey: PreferenceKey.hudStartPointRadius)
+        defaults.set("#10307080", forKey: PreferenceKey.hudStartColor)
+        defaults.set(false, forKey: PreferenceKey.hudStartBorderEnabled)
+        defaults.set("#AABBCC40", forKey: PreferenceKey.hudStartBorderColor)
         defaults.set(false, forKey: PreferenceKey.showMatchToast)
         defaults.set(false, forKey: PreferenceKey.showMissToast)
         defaults.set(true, forKey: PreferenceKey.showLiveMismatchFeedback)

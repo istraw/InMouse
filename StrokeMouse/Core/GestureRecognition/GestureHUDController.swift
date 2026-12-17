@@ -121,19 +121,15 @@ final class GestureHUDController {
 /// costs a fraction of the main-thread time of redrawing a full-screen view
 /// on every sample.
 final class GesturePathView: NSView {
-    private static let glowExtraWidth: CGFloat = 6
-
     private(set) var points: [CGPoint] = []
     private(set) var style: DrawingStyle.Snapshot = DrawingStyle.snapshot()
     private(set) var badge: String?
 
-    private let glowLayer = CAShapeLayer()
     private let lineLayer = CAShapeLayer()
     private let headLayer = CAShapeLayer()
     private let badgeLayer = CALayer()
     private let badgeTextLayer = CATextLayer()
     private let startLayer = CAShapeLayer()
-    private let startCenterLayer = CAShapeLayer()
 
     override var isFlipped: Bool { false }
 
@@ -143,18 +139,16 @@ final class GesturePathView: NSView {
         layer = root
         wantsLayer = true
 
-        for stroke in [glowLayer, lineLayer] {
-            stroke.fillColor = nil
-            stroke.lineCap = .round
-            stroke.lineJoin = .round
-        }
+        lineLayer.fillColor = nil
+        lineLayer.lineCap = .round
+        lineLayer.lineJoin = .round
         headLayer.lineWidth = 2
         startLayer.lineWidth = 2
         badgeLayer.anchorPoint = .zero
         badgeLayer.addSublayer(badgeTextLayer)
         // Same stacking as the stroke order: trail, head, badge, start point.
         for sublayer in [
-            glowLayer, lineLayer, headLayer, badgeLayer, startLayer, startCenterLayer,
+            lineLayer, headLayer, badgeLayer, startLayer,
         ] {
             root.addSublayer(sublayer)
         }
@@ -213,8 +207,8 @@ final class GesturePathView: NSView {
         guard let scale = window?.backingScaleFactor else { return }
         withoutAnimation {
             for sublayer in [
-                glowLayer, lineLayer, headLayer, badgeLayer, badgeTextLayer,
-                startLayer, startCenterLayer,
+                lineLayer, headLayer, badgeLayer, badgeTextLayer,
+                startLayer,
             ] {
                 sublayer.contentsScale = scale
             }
@@ -226,20 +220,18 @@ final class GesturePathView: NSView {
         // Layers take CGColors, so resolve dynamic colors for this view.
         effectiveAppearance.performAsCurrentDrawingAppearance {
             let lineColor = style.lineColor
-            glowLayer.strokeColor = lineColor.withAlphaComponent(0.25).cgColor
-            lineLayer.strokeColor = lineColor.withAlphaComponent(0.95).cgColor
+            lineLayer.strokeColor = lineColor.cgColor
+            // Fade the white tip and its border together, independently of the label.
+            headLayer.opacity = Float(lineColor.alphaComponent)
             headLayer.fillColor = NSColor.white.withAlphaComponent(0.95).cgColor
-            headLayer.strokeColor = lineColor.cgColor
+            headLayer.strokeColor = lineColor.withAlphaComponent(1).cgColor
             badgeLayer.backgroundColor = lineColor.withAlphaComponent(0.95).cgColor
-            startLayer.fillColor = style.startColor.withAlphaComponent(0.95).cgColor
-            startLayer.strokeColor = NSColor.white.withAlphaComponent(0.9).cgColor
-            startCenterLayer.fillColor = NSColor.white.cgColor
+            startLayer.fillColor = style.startColor.cgColor
+            startLayer.strokeColor = style.startBorderColor?.cgColor
         }
-        glowLayer.lineWidth = lineWidth + Self.glowExtraWidth
         lineLayer.lineWidth = lineWidth
         headLayer.path = Self.circle(radius: headRadius)
         startLayer.path = Self.circle(radius: startRadius)
-        startCenterLayer.path = Self.circle(radius: max(startRadius * 0.35, 2))
     }
 
     private func applyBadge() {
@@ -260,7 +252,6 @@ final class GesturePathView: NSView {
         if points.count >= 2 {
             path.addLines(between: points)
         }
-        glowLayer.path = path
         lineLayer.path = path
 
         // Head (current) dot
@@ -282,13 +273,10 @@ final class GesturePathView: NSView {
             badgeLayer.position = CGPoint(x: x, y: y)
         }
 
-        // Start point — red circle
         let start = style.showStartPoint ? points.first : nil
         startLayer.isHidden = start == nil
-        startCenterLayer.isHidden = start == nil
         if let start {
             startLayer.position = start
-            startCenterLayer.position = start
         }
     }
 

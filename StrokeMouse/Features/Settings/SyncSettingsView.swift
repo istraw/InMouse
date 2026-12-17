@@ -32,6 +32,9 @@ struct SyncSettingsView: View {
     @State private var confirmsTrackpadRestore = false
 
     @State private var showsPasswordPrompt = false
+    @State private var showsPreview = false
+    @State private var feedback: String?
+    @State private var loadingSnapshot: RemoteBackupID?
     @State private var decryptionPassword = ""
     @State private var decryptionError: String?
     @State private var remembersDecryptionPassword = true
@@ -44,18 +47,29 @@ struct SyncSettingsView: View {
             backupPolicySection
             statusSection
             historySection
-            previewSection
         }
         .formStyle(.grouped)
         .padding()
-        .onAppear(perform: hydrateDraft)
-        .onChange(of: sync.state.connection) { _, _ in hydrateDraft() }
+        .onAppear {
+            hydrateDraft()
+            requestHistoryIfVisible()
+        }
+        .onChange(of: sync.state.connection) { _, connection in
+            hydrateDraft()
+            if connection == nil { selectedDeviceID = nil }
+            requestHistoryIfVisible()
+        }
+        .onChange(of: sync.state.lastSuccess) { _, _ in
+            requestHistoryIfVisible()
+        }
+        .onChange(of: historyDevices.map(\.id)) { _, devices in
+            if let selectedDeviceID, !devices.contains(selectedDeviceID) {
+                self.selectedDeviceID = nil
+            }
+        }
         .onChange(of: sync.state.pendingDecryptionID) { _, value in
             showsPasswordPrompt = value != nil
             if value == nil { decryptionError = nil }
-        }
-        .onChange(of: sync.history.preview?.backupID) { _, _ in
-            initializeMergeDecisions()
         }
         .confirmationDialog(
             L10n.string("sync.disconnect.title"),
@@ -88,8 +102,17 @@ struct SyncSettingsView: View {
         .sheet(isPresented: $showsPasswordPrompt) {
             decryptionSheet
         }
-        .sheet(isPresented: $showsRestoreConfirmation) {
-            restoreConfirmationSheet
+        .sheet(isPresented: $showsPreview) {
+            previewSheet
+                .sheet(isPresented: $showsRestoreConfirmation) {
+                    restoreConfirmationSheet
+                }
+        }
+        .alert(feedback ?? "", isPresented: Binding(
+            get: { feedback != nil },
+            set: { if !$0 { feedback = nil } }
+        )) {
+            Button(L10n.string("common.ok")) { feedback = nil }
         }
     }
 
@@ -305,19 +328,20 @@ struct SyncSettingsView: View {
                 }
             }
 
+            if sync.state.connection?.automaticBackupEnabled == false {
+                Label(L10n.string("sync.status.manualOnly"), systemImage: "info.circle")
+                    .foregroundStyle(.secondary)
+            }
             HStack {
                 Button(L10n.string("sync.backupNow")) {
                     Task { _ = await sync.handle(.backupNow) }
                 }
                 .buttonStyle(.borderedProminent)
-                Button(L10n.string("sync.refreshHistory")) {
-                    refreshHistory()
-                }
                 Button(L10n.string("sync.disconnect"), role: .destructive) {
                     confirmsDisconnect = true
                 }
                 Spacer()
-                if sync.state.isBusy {
+                if sync.state.isBusy && sync.state.activity != .loadingHistory {
                     ProgressView()
                         .controlSize(.small)
                     Text(activityTitle(sync.state.activity))
@@ -347,8 +371,14 @@ struct SyncSettingsView: View {
             }
 
             if filteredHistory.isEmpty {
-                Text(L10n.string("sync.history.empty"))
-                    .foregroundStyle(.secondary)
+                if sync.state.activity == .loadingHistory {
+                    Text(activityTitle(.loadingHistory))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text(L10n.string(sync.history.firstPageLoadedAt == nil
+                                     ? "sync.history.empty" : "sync.history.noBackups"))
+                        .foregroundStyle(.secondary)
+                }
             } else {
                 ForEach(filteredHistory) { item in
                     historyRow(item)
@@ -361,7 +391,21 @@ struct SyncSettingsView: View {
                 .disabled(sync.state.isBusy)
             }
         } header: {
-            Text(L10n.string("sync.history"))
+            HStack {
+                Text(L10n.string("sync.history"))
+                Spacer()
+                if sync.state.activity == .loadingHistory {
+                    ProgressView()
+                        .controlSize(.small)
+                        .accessibilityLabel(activityTitle(.loadingHistory))
+                }
+                Button(action: refreshHistory) {
+                    Label(L10n.string("sync.refreshHistory"), systemImage: "arrow.clockwise")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderless)
+                .disabled(sync.state.connection == nil || sync.state.isBusy)
+            }
         } footer: {
             Text(L10n.string("sync.history.footer"))
         }
@@ -393,8 +437,14 @@ struct SyncSettingsView: View {
                     }
                 }
                 Spacer()
-                Image(systemName: "chevron.right")
-                    .foregroundStyle(.tertiary)
+                if loadingSnapshot == item.id {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Text(L10n.string("sync.history.previewAction"))
+                        .foregroundStyle(Color.accentColor)
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(.tertiary)
+                }
             }
             .contentShape(Rectangle())
         }
@@ -404,61 +454,74 @@ struct SyncSettingsView: View {
     }
 
     @ViewBuilder
-    private var previewSection: some View {
+    private var previewSheet: some View {
         if let preview = sync.history.preview {
-            Section {
-                LabeledContent(L10n.string("sync.preview.device")) {
-                    Text(preview.metadata.deviceName)
-                }
-                LabeledContent(L10n.string("sync.preview.time")) {
-                    Text(format(preview.metadata.createdAt))
-                }
-                LabeledContent(L10n.string("sync.preview.gestures")) {
-                    Text("\(preview.backupGestureCount)")
-                }
-                LabeledContent(L10n.string("sync.preview.localGestures")) {
-                    Text("\(preview.localGestureCount)")
-                }
-                LabeledContent(L10n.string("sync.preview.addedByMerge")) {
-                    Text("\(preview.gesturesAddedByMerge)")
-                }
-                if preview.metadata.scope == .allConfiguration {
-                    Text(L10n.string("sync.preview.includesSettings"))
-                        .foregroundStyle(.secondary)
-                }
-                if preview.containsScripts {
-                    Label(
-                        L10n.string("sync.preview.scriptWarning"),
-                        systemImage: "exclamationmark.triangle.fill"
-                    )
-                    .foregroundStyle(.orange)
-                }
-                if preview.containsExperimentalTrackpadGestures {
-                    Label(
-                        L10n.string("sync.preview.trackpadWarning"),
-                        systemImage: "hand.raised.fingers.spread.fill"
-                    )
-                    .foregroundStyle(.orange)
-                }
-
-                mergeControls(preview)
-
-                HStack {
-                    Button(L10n.string("sync.restore.overwrite"), role: .destructive) {
-                        beginRestore(.overwrite)
-                    }
-                    Button(L10n.string("sync.restore.merge")) {
-                        beginRestore(.merge)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(!mergeDecisionsComplete(preview))
-                }
-                .disabled(sync.state.isBusy)
-            } header: {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(L10n.string("sync.preview"))
-            } footer: {
-                Text(L10n.string("sync.restore.footer"))
+                    .font(.title2.weight(.semibold))
+                    .padding([.horizontal, .top], 20)
+                Form {
+                    LabeledContent(L10n.string("sync.preview.device")) {
+                        Text(preview.metadata.deviceName)
+                    }
+                    LabeledContent(L10n.string("sync.preview.time")) {
+                        Text(format(preview.metadata.createdAt))
+                    }
+                    LabeledContent(L10n.string("sync.preview.gestures")) {
+                        Text("\(preview.backupGestureCount)")
+                    }
+                    LabeledContent(L10n.string("sync.preview.localGestures")) {
+                        Text("\(preview.localGestureCount)")
+                    }
+                    LabeledContent(L10n.string("sync.preview.addedByMerge")) {
+                        Text("\(preview.gesturesAddedByMerge)")
+                    }
+                    if preview.metadata.scope == .allConfiguration {
+                        Text(L10n.string("sync.preview.includesSettings"))
+                            .foregroundStyle(.secondary)
+                    }
+                    if preview.containsScripts {
+                        Label(
+                            L10n.string("sync.preview.scriptWarning"),
+                            systemImage: "exclamationmark.triangle.fill"
+                        )
+                        .foregroundStyle(.orange)
+                    }
+                    if preview.containsExperimentalTrackpadGestures {
+                        Label(
+                            L10n.string("sync.preview.trackpadWarning"),
+                            systemImage: "hand.raised.fingers.spread.fill"
+                        )
+                        .foregroundStyle(.orange)
+                    }
+
+                    mergeControls(preview)
+                }
+                .formStyle(.grouped)
+                Divider()
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(L10n.string("sync.restore.footer"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        Button(L10n.string("common.cancel")) { showsPreview = false }
+                            .keyboardShortcut(.cancelAction)
+                        Spacer()
+                        Button(L10n.string("sync.restore.overwrite"), role: .destructive) {
+                            beginRestore(.overwrite)
+                        }
+                        Button(L10n.string("sync.restore.merge")) {
+                            beginRestore(.merge)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!mergeDecisionsComplete(preview))
+                    }
+                    .disabled(sync.state.isBusy)
+                }
+                .padding(20)
             }
+            .frame(width: 540, height: 460)
         }
     }
 
@@ -832,6 +895,13 @@ struct SyncSettingsView: View {
         }
     }
 
+    private func requestHistoryIfVisible() {
+        Task {
+            guard appState.settingsTab == .sync else { return }
+            await sync.loadHistoryIfNeeded()
+        }
+    }
+
     private func refreshHistory() {
         Task {
             _ = await sync.handle(.loadHistory(BackupHistoryQuery(limit: 20)))
@@ -852,10 +922,19 @@ struct SyncSettingsView: View {
         attempt: DecryptionAttempt?
     ) {
         Task {
-            let result = await sync.handle(.preview(id, attempt))
-            if case .requiresDecryption = result {
+            loadingSnapshot = id
+            defer { loadingSnapshot = nil }
+            switch await sync.handle(.preview(id, attempt)) {
+            case .success:
+                initializeMergeDecisions()
+                showsPreview = true
+            case .requiresDecryption:
                 decryptionError = nil
                 showsPasswordPrompt = true
+            case .failure(let message):
+                feedback = message
+            case .queued:
+                break
             }
         }
     }
@@ -873,6 +952,8 @@ struct SyncSettingsView: View {
                 decryptionPassword = ""
                 decryptionError = nil
                 showsPasswordPrompt = false
+                initializeMergeDecisions()
+                showsPreview = true
             case .failure(let message):
                 decryptionError = message
             default:
@@ -959,7 +1040,17 @@ struct SyncSettingsView: View {
             confirmsExperimentalTrackpadRisk: confirmsTrackpadRestore
         )
         showsRestoreConfirmation = false
-        Task { _ = await sync.handle(.restore(request)) }
+        showsPreview = false
+        Task {
+            switch await sync.handle(.restore(request)) {
+            case .success:
+                feedback = L10n.string("sync.restore.completed")
+            case .failure(let message):
+                feedback = message
+            default:
+                break
+            }
+        }
     }
 
 
@@ -1009,6 +1100,9 @@ struct SyncSettingsView: View {
             "hudLineColor": "general.lineColor",
             "hudLineWidth": "general.lineWidth",
             "hudShowStartPoint": "general.showStartPoint",
+            "hudStartColor": "general.startColor",
+            "hudStartBorderEnabled": "general.startBorderEnabled",
+            "hudStartBorderColor": "general.startBorderColor",
             "hudStartPointRadius": "general.startPointSize",
             "showMatchToast": "general.showMatchToast",
             "showMissToast": "general.showMissToast",

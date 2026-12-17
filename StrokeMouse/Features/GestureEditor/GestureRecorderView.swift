@@ -50,24 +50,8 @@ struct GestureRecorderView: View {
                         style: StrokeStyle(lineWidth: DrawingStyle.lineWidth, lineCap: .round, lineJoin: .round)
                     )
 
-                    // Start point (red)
-                    if DrawingStyle.showStartPoint, let start = points.first {
-                        Circle()
-                            .fill(DrawingStyle.startSwiftUIColor)
-                            .frame(width: DrawingStyle.startPointRadius * 2, height: DrawingStyle.startPointRadius * 2)
-                            .overlay(
-                                Circle()
-                                    .strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5)
-                            )
-                            .overlay(
-                                Circle()
-                                    .fill(Color.white)
-                                    .frame(
-                                        width: max(DrawingStyle.startPointRadius * 0.7, 3),
-                                        height: max(DrawingStyle.startPointRadius * 0.7, 3)
-                                    )
-                            )
-                            .position(start)
+                    if let start = points.first {
+                        GestureStartMarker().position(start)
                     }
 
                     // Live head while drawing
@@ -130,13 +114,13 @@ struct GestureRecorderView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
 
             HStack {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(Color.red)
-                        .frame(width: 8, height: 8)
-                    Text(L10n.string("editor.startPointHint"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                if DrawingStyle.showStartPoint {
+                    HStack(spacing: 6) {
+                        GestureStartMarker(radius: 4, borderWidth: 1)
+                        Text(L10n.string("editor.startPointHint"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Spacer()
                 Text(L10n.string("editor.pointCount") + ": \(path.count)")
@@ -282,5 +266,33 @@ final class GestureRecordingCanvasView: NSView {
         points = []
         activeButton = nil
         onEnd?(finished, button)
+    }
+}
+
+/// The same fill and optional outline are used across editors and previews.
+struct GestureStartMarker: View {
+    var radius: CGFloat = DrawingStyle.startPointRadius
+    var borderWidth: CGFloat = 2
+    var isEnabled = true
+
+    @AppStorage(PreferenceKey.hudShowStartPoint) private var showStartPoint = true
+    @AppStorage(PreferenceKey.hudStartColor) private var fillHex = Constants.defaultHUDStartColorHex
+    @AppStorage(PreferenceKey.hudStartBorderEnabled) private var bordered = true
+    @AppStorage(PreferenceKey.hudStartBorderColor) private var borderHex = Constants.defaultHUDStartBorderColorHex
+
+    var body: some View {
+        if showStartPoint {
+            let fill = Color(nsColor: DrawingStyle.color(fromHex: fillHex) ?? .systemRed)
+            let border = Color(nsColor: DrawingStyle.color(fromHex: borderHex) ?? .white)
+            Circle()
+                .fill(isEnabled ? fill : Color.secondary)
+                .overlay {
+                    if bordered {
+                        Circle().stroke(border, lineWidth: borderWidth)
+                    }
+                }
+                .frame(width: radius * 2, height: radius * 2)
+                .padding(borderWidth / 2)
+        }
     }
 }

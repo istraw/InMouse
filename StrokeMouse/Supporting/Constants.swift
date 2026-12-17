@@ -53,10 +53,12 @@ enum Constants {
     static let freePathRecordingSampleCount = 128
 
     static let defaultHUDLineWidth: CGFloat = 4
+    static let defaultHUDStartColorHex = "#FF3B30F2"
+    static let defaultHUDStartBorderColorHex = "#FFFFFFE6"
     static let defaultHUDStartPointRadius: CGFloat = 7
     static let defaultHUDLineColorHex = "#3B82F6FF" // blue
     /// Default trail color while live feedback marks the stroke as unlikely.
-    /// Amber avoids clashing with the fixed red start-point marker.
+    /// Amber avoids clashing with the default red start-point marker.
     static let defaultHUDMismatchLineColorHex = "#F59E0BFF"
 
     /// Evaluate live viability every N accepted samples while drawing.
@@ -125,6 +127,9 @@ enum PreferenceKey {
     static let hudLineColor = "hudLineColor"
     static let hudLineWidth = "hudLineWidth"
     static let hudShowStartPoint = "hudShowStartPoint"
+    static let hudStartColor = "hudStartColor"
+    static let hudStartBorderEnabled = "hudStartBorderEnabled"
+    static let hudStartBorderColor = "hudStartBorderColor"
     static let hudStartPointRadius = "hudStartPointRadius"
     static let showMatchToast = "showMatchToast"
     static let showMissToast = "showMissToast"

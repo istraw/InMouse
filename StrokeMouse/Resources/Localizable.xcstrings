@@ -15184,47 +15184,48 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Red = start point"
+            "value": "Start point"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "红色 = 起点"
+            "value": "起点"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "紅色 = 起點"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "빨강 = 시작점"
+            "value": "起點"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "赤 = 始点"
+            "value": "始点"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작점"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Красный = начальная точка"
+            "value": "Начальная точка"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rouge = point de départ"
+            "value": "Point de départ"
           }
         }
       }
     },
+
     "engine.suppressed": {
       "localizations": {
         "en": {
@@ -15547,52 +15548,145 @@
         }
       }
     },
-    "general.startPointFixedRed": {
+    "general.startColor": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The start point is always shown as a red circle."
+            "value": "Start point color"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "起点固定以红色圆圈显示。"
+            "value": "起点颜色"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "起點固定以紅色圓圈顯示。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "시작점은 항상 빨간 원으로 표시됩니다."
+            "value": "起點顏色"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "始点は常に赤い円で表示されます。"
+            "value": "始点の色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작점 색상"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начальная точка всегда отображается красным кружком."
+            "value": "Цвет начальной точки"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le point de départ s’affiche toujours sous forme de cercle rouge."
+            "value": "Couleur du point de départ"
           }
         }
       }
     },
+    "general.startBorderEnabled": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show start point outline"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示起点描边"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示起點外框"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始点の輪郭を表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작점 테두리 표시"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать контур начальной точки"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le contour du point de départ"
+          }
+        }
+      }
+    },
+    "general.startBorderColor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outline color"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描边颜色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外框顏色"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輪郭の色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "테두리 색상"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цвет контура"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur du contour"
+          }
+        }
+      }
+    },
+
     "general.resetStrokeStyle": {
       "localizations": {
         "en": {
@@ -29853,6 +29947,52 @@
         }
       }
     },
+    "sync.history.noBackups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No remote backups found."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无远端备份。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫無遠端備份。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモートバックアップはありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 백업이 없습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалённых резервных копий нет."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune sauvegarde distante trouvée."
+          }
+        }
+      }
+    },
     "sync.history.loadMore": {
       "localizations": {
         "en": {
@@ -29895,6 +30035,144 @@
           "stringUnit": {
             "state": "translated",
             "value": "Charger plus"
+          }
+        }
+      }
+    },
+    "sync.history.previewAction": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預覽"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレビュー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미리 보기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просмотр"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu"
+          }
+        }
+      }
+    },
+    "sync.status.manualOnly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic backup is off. Use Back Up Now to save a new snapshot."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动备份已关闭，点击“立即备份”可保存新快照。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動備份已關閉，按一下「立即備份」可儲存新快照。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動バックアップはオフです。「今すぐバックアップ」で新しいスナップショットを保存できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 백업이 꺼져 있습니다. 새 스냅샷을 저장하려면 지금 백업을 클릭하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматическое резервное копирование отключено. Чтобы сохранить новый снимок, создайте копию вручную."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sauvegarde automatique est désactivée. Lancez une sauvegarde manuelle pour créer un instantané."
+          }
+        }
+      }
+    },
+    "sync.restore.completed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup restored on this Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份已恢复到本机。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備份已回復到此 Mac。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacにバックアップを復元しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에 백업을 복원했습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервная копия восстановлена на этом Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde restaurée sur ce Mac."
           }
         }
       }

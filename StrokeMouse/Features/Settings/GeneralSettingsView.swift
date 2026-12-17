@@ -20,6 +20,9 @@ struct GeneralSettingsView: View {
     @AppStorage(PreferenceKey.hudLineColor) private var lineColorHex = Constants.defaultHUDLineColorHex
     @AppStorage(PreferenceKey.hudLineWidth) private var lineWidth = Double(Constants.defaultHUDLineWidth)
     @AppStorage(PreferenceKey.hudShowStartPoint) private var showStartPoint = true
+    @AppStorage(PreferenceKey.hudStartColor) private var startColorHex = Constants.defaultHUDStartColorHex
+    @AppStorage(PreferenceKey.hudStartBorderEnabled) private var startBorderEnabled = true
+    @AppStorage(PreferenceKey.hudStartBorderColor) private var startBorderColorHex = Constants.defaultHUDStartBorderColorHex
     @AppStorage(PreferenceKey.hudStartPointRadius) private var startPointRadius = Double(Constants.defaultHUDStartPointRadius)
     @AppStorage(PreferenceKey.showMatchToast) private var showMatchToast = true
     @AppStorage(PreferenceKey.showMissToast) private var showMissToast = true
@@ -181,6 +184,13 @@ struct GeneralSettingsView: View {
 
                 Toggle(L10n.string("general.showStartPoint"), isOn: $showStartPoint)
 
+                ColorPicker(
+                    L10n.string("general.startColor"),
+                    selection: colorBinding($startColorHex, fallback: .systemRed),
+                    supportsOpacity: true
+                )
+                .disabled(!showStartPoint)
+
                 sliderRow(
                     title: L10n.string("general.startPointSize"),
                     valueText: "\(String(format: "%.0f", startPointRadius)) pt",
@@ -189,6 +199,16 @@ struct GeneralSettingsView: View {
                     step: 1
                 )
                 .disabled(!showStartPoint)
+
+                Toggle(L10n.string("general.startBorderEnabled"), isOn: $startBorderEnabled)
+                    .disabled(!showStartPoint)
+
+                ColorPicker(
+                    L10n.string("general.startBorderColor"),
+                    selection: colorBinding($startBorderColorHex, fallback: .white),
+                    supportsOpacity: true
+                )
+                .disabled(!showStartPoint || !startBorderEnabled)
 
                 Toggle(
                     L10n.string("general.showLiveMatchHint"),
@@ -233,7 +253,6 @@ struct GeneralSettingsView: View {
                     StrokeStylePreview(
                         lineColor: lineColor,
                         lineWidth: lineWidth,
-                        showStart: showStartPoint,
                         startRadius: startPointRadius,
                         mismatchLineColor: showLiveMismatchFeedback ? mismatchLineColor : nil
                     )
@@ -246,8 +265,6 @@ struct GeneralSettingsView: View {
                 }
             } header: {
                 Text(L10n.string("general.strokeStyle"))
-            } footer: {
-                Text(L10n.string("general.startPointFixedRed"))
             }
 
             Section {
@@ -491,10 +508,20 @@ struct GeneralSettingsView: View {
         }
     }
 
+    private func colorBinding(_ hex: Binding<String>, fallback: NSColor) -> Binding<Color> {
+        Binding(
+            get: { Color(nsColor: DrawingStyle.color(fromHex: hex.wrappedValue) ?? fallback) },
+            set: { hex.wrappedValue = DrawingStyle.hex(from: NSColor($0)) }
+        )
+    }
+
     private func resetStrokeStyle() {
         showGestureHUD = true
         lineWidth = Double(Constants.defaultHUDLineWidth)
         showStartPoint = true
+        startColorHex = Constants.defaultHUDStartColorHex
+        startBorderEnabled = true
+        startBorderColorHex = Constants.defaultHUDStartBorderColorHex
         startPointRadius = Double(Constants.defaultHUDStartPointRadius)
         lineColorHex = Constants.defaultHUDLineColorHex
         lineColor = DrawingStyle.lineSwiftUIColor
@@ -512,7 +539,6 @@ struct GeneralSettingsView: View {
 private struct StrokeStylePreview: View {
     let lineColor: Color
     let lineWidth: Double
-    let showStart: Bool
     let startRadius: Double
     /// When non-nil, draws a short second stroke in the mismatch color.
     var mismatchLineColor: Color? = nil
@@ -546,12 +572,11 @@ private struct StrokeStylePreview: View {
                 )
             }
 
-            if showStart {
-                let r = CGFloat(startRadius) * 0.7
-                let circle = Path(ellipseIn: CGRect(x: start.x - r, y: start.y - r, width: r * 2, height: r * 2))
-                context.fill(circle, with: .color(.red))
-                context.stroke(circle, with: .color(.white.opacity(0.9)), lineWidth: 1.5)
+            if let marker = context.resolveSymbol(id: 0) {
+                context.draw(marker, at: start)
             }
+        } symbols: {
+            GestureStartMarker(radius: startRadius * 0.7, borderWidth: 1.5).tag(0)
         }
         .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .controlBackgroundColor)))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.quaternary, lineWidth: 1))

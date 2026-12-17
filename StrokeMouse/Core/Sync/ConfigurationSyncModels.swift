@@ -134,6 +134,7 @@ struct SyncState: Equatable, Sendable {
 }
 
 struct BackupHistoryState: Equatable, Sendable {
+    var firstPageLoadedAt: Date?
     var items: [RemoteBackupHistoryItem] = []
     var nextCursor: String?
     var preview: BackupPreviewState?
