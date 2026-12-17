@@ -165,7 +165,7 @@ final class MacGestureTargetCapturer: GestureTargetCapturing,
             } else {
                 // Some document views expose neither AXWindow nor a window ancestor.
                 // Resolve only the visible window at the original pointer location,
-                // then require a unique AX frame match within the same process.
+                // then require a unique AX window identity within the same process.
                 do {
                     let descriptor = try system.windowUnderPointer(at: location)
                     guard descriptor.processIdentifier == processIdentifier else {
@@ -222,7 +222,11 @@ final class MacGestureTargetCapturer: GestureTargetCapturing,
         for window in windows {
             try validatePID(of: window, expected: descriptor.processIdentifier)
             try validateWindowRole(window)
-            if try system.frame(of: window).standardized == descriptor.bounds {
+            if let number = system.windowNumber(of: window), descriptor.windowNumber != kCGNullWindowID {
+                // AX geometry can be stale or differ from WindowServer geometry.
+                // A known different number must never fall back to geometry.
+                if number == descriptor.windowNumber { matches.append(window) }
+            } else if try system.frame(of: window).standardized == descriptor.bounds {
                 matches.append(window)
             }
         }

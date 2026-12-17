@@ -81,6 +81,58 @@ final class MacGestureTargetCapturerTests: XCTestCase {
         XCTAssertEqual(system.validatedWindows, [try XCTUnwrap(system.pointerWindow)])
     }
 
+    func testHitTestFallbackUsesWindowNumberDespiteStaleAXGeometry() throws {
+        let system = try makeSystem()
+        system.hitTestError = GestureTargetError.axOperationFailed(operation: .hitTest, code: .notImplemented)
+        system.pointerWindow = GestureTargetWindowDescriptor(
+            windowNumber: 3970, processIdentifier: system.application.processIdentifier,
+            bounds: CGRect(x: -69, y: 69, width: 1512, height: 891)
+        )
+        system.applicationWindows = [system.windowElement]
+        system.windowNumbers = [3970]
+        system.windowFrames = [CGRect(x: 0, y: 33, width: 1512, height: 891)]
+
+        let snapshot = MacGestureTargetCapturer(system: system).capture(
+            policies: [.windowUnderPointer], at: CGPoint(x: 200, y: 200)
+        )
+        XCTAssertTrue(CFEqual(try snapshot.windowUnderPointer.requireContext().requireWindow().element, system.windowElement))
+        XCTAssertEqual(system.validatedWindows, [try XCTUnwrap(system.pointerWindow)])
+        XCTAssertFalse(system.attributeReads.contains(.copyPosition))
+    }
+
+    func testHitTestFallbackRejectsDifferentWindowNumberEvenWithIdenticalGeometry() throws {
+        let system = try makeSystem()
+        let bounds = CGRect(x: 100, y: 80, width: 500, height: 360)
+        system.hitTestError = GestureTargetError.axOperationFailed(operation: .hitTest, code: .notImplemented)
+        system.pointerWindow = GestureTargetWindowDescriptor(
+            windowNumber: 42, processIdentifier: system.application.processIdentifier, bounds: bounds
+        )
+        system.applicationWindows = [system.windowElement]
+        system.windowNumbers = [43]
+        system.windowFrames = [bounds]
+        let snapshot = MacGestureTargetCapturer(system: system).capture(
+            policies: [.windowUnderPointer], at: CGPoint(x: 200, y: 200)
+        )
+        guard case .unavailable(.windowUnavailable) = snapshot.windowUnderPointer
+        else { return XCTFail("Known different windows must not match by geometry") }
+    }
+
+    func testHitTestFallbackRejectsDuplicateWindowNumbers() throws {
+        let system = try makeSystem()
+        system.hitTestError = GestureTargetError.axOperationFailed(operation: .hitTest, code: .notImplemented)
+        system.pointerWindow = GestureTargetWindowDescriptor(
+            windowNumber: 42, processIdentifier: system.application.processIdentifier,
+            bounds: CGRect(x: 100, y: 80, width: 500, height: 360)
+        )
+        system.applicationWindows = [system.windowElement, AXUIElementCreateApplication(system.application.processIdentifier)]
+        system.windowNumbers = [42, 42]
+        let snapshot = MacGestureTargetCapturer(system: system).capture(
+            policies: [.windowUnderPointer], at: CGPoint(x: 200, y: 200)
+        )
+        guard case .unavailable(.windowUnavailable) = snapshot.windowUnderPointer
+        else { return XCTFail("Ambiguous identities must fail") }
+    }
+
     func testHitTestFallbackRejectsDuplicateAXWindowGeometry() throws {
         let system = try makeSystem()
         let duplicate = AXUIElementCreateApplication(system.application.processIdentifier)
@@ -636,6 +688,7 @@ private final class RecordingGestureTargetCaptureSystemClient:
     var pointerWindow: GestureTargetWindowDescriptor?
     var applicationWindows: [AXUIElement] = []
     var windowFrames: [CGRect] = []
+    var windowNumbers: [CGWindowID?] = []
     var validationError: Error?
     var windowProcessIdentifier: pid_t?
     private(set) var hitTestLocations: [CGPoint] = []
@@ -678,6 +731,12 @@ private final class RecordingGestureTargetCaptureSystemClient:
     func windows(processIdentifier: pid_t) throws -> [AXUIElement] {
         applicationWindowLookups.append(processIdentifier)
         return applicationWindows
+    }
+
+    func windowNumber(of window: AXUIElement) -> CGWindowID? {
+        guard let index = applicationWindows.firstIndex(where: { CFEqual($0, window) }),
+              windowNumbers.indices.contains(index) else { return nil }
+        return windowNumbers[index]
     }
 
     func frame(of window: AXUIElement) throws -> CGRect {

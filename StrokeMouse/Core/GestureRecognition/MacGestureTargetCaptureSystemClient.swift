@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import Foundation
+import Darwin
 import OSLog
 
 protocol GestureTargetCaptureSystemClient: AnyObject, Sendable {
@@ -12,6 +13,7 @@ protocol GestureTargetCaptureSystemClient: AnyObject, Sendable {
     func validateWindow(_ descriptor: GestureTargetWindowDescriptor) throws
     func windows(processIdentifier: pid_t) throws -> [AXUIElement]
     func frame(of window: AXUIElement) throws -> CGRect
+    func windowNumber(of window: AXUIElement) -> CGWindowID?
     func copyElement(
         from element: AXUIElement,
         attribute: GestureTargetAXAttribute
@@ -34,6 +36,23 @@ final class MacGestureTargetCaptureSystemClient:
         subsystem: Constants.bundleID,
         category: "GestureTargetCapture"
     )
+
+    // Optional system SPI: resolve dynamically so older systems can retain the
+    // strict geometry fallback. Never infer identity from a nearby window.
+    private typealias GetWindow = @convention(c) (AXUIElement, UnsafeMutablePointer<CGWindowID>) -> AXError
+    private static let getWindow: GetWindow? = {
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_AXUIElementGetWindow") else {
+            return nil
+        }
+        return unsafeBitCast(symbol, to: GetWindow.self)
+    }()
+
+    func windowNumber(of window: AXUIElement) -> CGWindowID? {
+        guard let getWindow = Self.getWindow else { return nil }
+        var number = kCGNullWindowID
+        guard getWindow(window, &number) == .success, number != kCGNullWindowID else { return nil }
+        return number
+    }
 
     var frontmostApplication: NSRunningApplication? {
         NSWorkspace.shared.frontmostApplication
