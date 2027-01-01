@@ -149,6 +149,8 @@ enum GestureTargetResolution {
 struct GestureTargetSnapshot: @unchecked Sendable {
     let frontmostWindow: GestureTargetResolution
     let windowUnderPointer: GestureTargetResolution
+    /// Touch gestures also reserve by identity before copying AX windows.
+    var pendingWindow: DeferredGestureTarget?
 
     func resolution(for policy: GestureTargetPolicy) -> GestureTargetResolution {
         switch policy {
@@ -167,7 +169,8 @@ struct TargetedGesture {
     /// capture lands here later and supersedes `target` for actions.
     var pendingWindow: DeferredGestureTarget?
 
-    /// The target an action runs against, waiting for a deferred window capture.
+    /// Avoid an executor hop that can reorder actions when no window capture is pending.
+    @MainActor
     func actionTarget() async -> GestureTargetResolution {
         guard let pendingWindow else { return target }
         return await pendingWindow.snapshot(for: profile.targetPolicy).resolution(for: profile.targetPolicy)
@@ -263,6 +266,7 @@ extension GestureInputSource {
         case .mouse: return .mouseDrawing
         case .modifier: return .trackpadDrawing
         case .multitouch: return .touchGesture
+        case .magicMouse: return .magicMouseGesture
         }
     }
 }

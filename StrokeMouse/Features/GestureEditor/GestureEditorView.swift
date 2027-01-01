@@ -323,9 +323,18 @@ struct GestureEditorView: View {
         if !isDragScroll {
             let actions = isSecondaryActionEnabled && GestureProfile.supportsSecondaryAction(profile.input)
                 ? [profile.action, secondaryActionDraft] : [profile.action]
-            for case .builtin(let builtin) in actions where builtin.command == .randomWallpaper {
-                if builtin.wallpaperDirectory?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
-                    return L10n.string("builtin.error.noWallpaperImages")
+            for case .builtin(let builtin) in actions {
+                switch builtin.command {
+                case .randomWallpaper:
+                    if builtin.wallpaperDirectory?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
+                        return L10n.string("builtin.error.noWallpaperImages")
+                    }
+                case .finderOpenFolder:
+                    if BuiltinActions.validatedFolderURL(builtin.folderPath) == nil {
+                        return L10n.string("builtin.error.invalidFolder")
+                    }
+                default:
+                    break
                 }
             }
             for case .customWindow(let layout) in actions where !layout.isValid {

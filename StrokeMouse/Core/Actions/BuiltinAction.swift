@@ -5,6 +5,57 @@ enum BuiltinActionGroup: String, CaseIterable, Sendable {
     case desktop, browser, system, finder
     var titleKey: String { "action.\(rawValue)" }
     var commands: [BuiltinCommand] { BuiltinCommand.allCases.filter { $0.group == self } }
+    var categories: [BuiltinCommandCategory] { BuiltinCommandCategory.allCases.filter { $0.group == self } }
+}
+
+enum BuiltinCommandCategory: String, CaseIterable, Identifiable, Sendable {
+    case desktopSpaces, desktopSurface
+    case browserNavigation, browserTabs
+    case systemPower, systemSleep, systemAppearance, systemCleanup
+    case finderItems, finderLocations, finderSharing, finderPaths
+
+    var id: String { rawValue }
+    var displayKey: String { "builtin.category.\(rawValue)" }
+
+    var group: BuiltinActionGroup {
+        switch self {
+        case .desktopSpaces, .desktopSurface: return .desktop
+        case .browserNavigation, .browserTabs: return .browser
+        case .systemPower, .systemSleep, .systemAppearance, .systemCleanup: return .system
+        case .finderItems, .finderLocations, .finderSharing, .finderPaths: return .finder
+        }
+    }
+
+    var commands: [BuiltinCommand] {
+        switch self {
+        case .desktopSpaces:
+            return [.missionControl, .applicationWindows, .spaceLeft, .spaceRight]
+        case .desktopSurface:
+            return [.showDesktop, .toggleDock, .showDesktopFiles, .hideDesktopFiles]
+        case .browserNavigation:
+            return [.browserBack, .browserForward, .browserTop, .browserBottom]
+        case .browserTabs:
+            return [.browserNewTab, .browserCloseTab, .browserPreviousTab, .browserNextTab]
+        case .systemPower:
+            return [.shutDown, .restart, .sleep, .lockScreen, .startScreenSaver]
+        case .systemSleep:
+            return [.stayAwake, .allowSleep]
+        case .systemAppearance:
+            return [.darkMode, .lightMode, .randomWallpaper]
+        case .systemCleanup:
+            return [.emptyTrash]
+        case .finderItems:
+            return [.finderNewWindow, .finderNewFolder, .finderParent, .finderOpenSelection]
+        case .finderLocations:
+            return [.finderRoot, .finderDownloads, .finderApplications, .finderRecents,
+                    .finderHome, .finderDocuments]
+        case .finderSharing:
+            return [.finderAirDrop, .finderICloud, .finderNetwork]
+        case .finderPaths:
+            return [.finderGoToFolder, .finderOpenFolder, .finderConnectToServer,
+                    .finderSelectionAsWallpaper]
+        }
+    }
 }
 
 enum BuiltinCommand: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -15,6 +66,7 @@ enum BuiltinCommand: String, Codable, CaseIterable, Identifiable, Sendable {
     case shutDown, restart, sleep, lockScreen, startScreenSaver
     case darkMode, lightMode, emptyTrash, stayAwake, allowSleep, randomWallpaper
     case finderNewWindow, finderNewFolder, finderParent, finderOpenSelection
+    case finderOpenFolder
     case finderAirDrop, finderRoot, finderDownloads, finderApplications, finderRecents
     case finderHome, finderDocuments, finderICloud, finderNetwork
     case finderGoToFolder, finderConnectToServer, finderSelectionAsWallpaper
@@ -30,6 +82,24 @@ enum BuiltinCommand: String, Codable, CaseIterable, Identifiable, Sendable {
         case .shutDown, .restart, .sleep, .lockScreen, .startScreenSaver,
              .darkMode, .lightMode, .emptyTrash, .stayAwake, .allowSleep, .randomWallpaper: return .system
         default: return .finder
+        }
+    }
+    var category: BuiltinCommandCategory {
+        switch self {
+        case .missionControl, .applicationWindows, .spaceLeft, .spaceRight: return .desktopSpaces
+        case .showDesktop, .toggleDock, .showDesktopFiles, .hideDesktopFiles: return .desktopSurface
+        case .browserBack, .browserForward, .browserTop, .browserBottom: return .browserNavigation
+        case .browserNewTab, .browserCloseTab, .browserPreviousTab, .browserNextTab: return .browserTabs
+        case .shutDown, .restart, .sleep, .lockScreen, .startScreenSaver: return .systemPower
+        case .stayAwake, .allowSleep: return .systemSleep
+        case .darkMode, .lightMode, .randomWallpaper: return .systemAppearance
+        case .emptyTrash: return .systemCleanup
+        case .finderNewWindow, .finderNewFolder, .finderParent, .finderOpenSelection: return .finderItems
+        case .finderRoot, .finderDownloads, .finderApplications, .finderRecents,
+             .finderHome, .finderDocuments: return .finderLocations
+        case .finderAirDrop, .finderICloud, .finderNetwork: return .finderSharing
+        case .finderGoToFolder, .finderOpenFolder, .finderConnectToServer,
+             .finderSelectionAsWallpaper: return .finderPaths
         }
     }
     var legacySystemCommand: SystemCommand? {
@@ -68,10 +138,17 @@ struct BuiltinAction: Codable, Equatable, Sendable {
     var command: BuiltinCommand
     /// User-selected directory; no arbitrary shell or script source is persisted.
     var wallpaperDirectory: String?
+    /// Folder opened in Finder by `.finderOpenFolder`.
+    var folderPath: String?
 
-    init(command: BuiltinCommand, wallpaperDirectory: String? = nil) {
+    init(
+        command: BuiltinCommand,
+        wallpaperDirectory: String? = nil,
+        folderPath: String? = nil
+    ) {
         self.command = command
         self.wallpaperDirectory = wallpaperDirectory
+        self.folderPath = folderPath
     }
 
     var gestureAction: GestureAction {

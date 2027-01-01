@@ -592,9 +592,30 @@ final class WindowActionsTests: XCTestCase {
             .validateWindow,
             .centerWindow,
             .validateWindow,
+            .isWindowFocused,
+            .setMainWindow,
+            .raiseWindow,
+            .activateApplication,
+            .isApplicationActive,
+            .verifyFocusedWindow,
             .maximizeWindow,
             .hideApplication,
         ])
+        XCTAssertTrue(system.targets.allSatisfy { $0.window === target.window })
+    }
+
+    func testMaximizeBringsInactiveAppForwardEvenWhenTargetIsItsFocusedWindow() async throws {
+        let system = RecordingGestureTargetSystemClient()
+        system.windowFocused = true
+        system.activeStates = [false, true]
+        let target = makeTargetContext()
+
+        try await WindowActions(system: system).performWindow(.maximize, target: target)
+
+        XCTAssertTrue(system.operations.contains(.activateApplication))
+        let verified = try XCTUnwrap(system.operations.firstIndex(of: .verifyFocusedWindow))
+        let resized = try XCTUnwrap(system.operations.firstIndex(of: .maximizeWindow))
+        XCTAssertLessThan(verified, resized)
         XCTAssertTrue(system.targets.allSatisfy { $0.window === target.window })
     }
 

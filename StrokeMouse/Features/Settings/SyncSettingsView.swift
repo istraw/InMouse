@@ -1091,6 +1091,10 @@ struct SyncSettingsView: View {
             "minStrokeDistance": "general.minDistance",
             "matchThreshold": "general.matchThreshold",
             "ambiguityResolution": "general.ambiguityResolution",
+            "returnPointer": "general.returnPointer",
+            "pointerReturnTiming": "general.pointerReturnTiming",
+            "trackpadDrawDwellEnabled": "general.trackpadDrawDwell",
+            "trackpadDrawDwellMs": "general.trackpadDrawDwellDuration",
             "appearance": "general.appearanceMode",
             "menuBarIconStyle": "general.menuBarIconStyle",
             "language": "general.language",
@@ -1106,7 +1110,7 @@ struct SyncSettingsView: View {
             "hudStartPointRadius": "general.startPointSize",
             "showMatchToast": "general.showMatchToast",
             "showMissToast": "general.showMissToast",
-            "showLiveMismatchFeedback": "general.showLiveMismatchFeedback",
+            "hudColorMode": "general.hudColorMode",
             "showLiveMatchHint": "general.showLiveMatchHint",
             "hudMismatchLineColor": "general.mismatchLineColor",
             "pinnedGestureAppBundleIds": "sync.setting.pinnedApps",
@@ -1122,11 +1126,18 @@ struct SyncSettingsView: View {
         case .bool(let value):
             return L10n.string(value ? "common.yes" : "common.no")
         case .number(let value):
-            return value.formatted(
+            let formatted = value.formatted(
                 .number.precision(.fractionLength(0...3))
                     .locale(appState.resolvedLocale)
             )
+            return key == "trackpadDrawDwellMs" ? "\(formatted) \(L10n.string("scroll.unit.ms"))" : formatted
         case .string(let value):
+            if key == "pointerReturnTiming", let timing = PointerReturnTiming(rawValue: value) {
+                return L10n.string("general.pointerReturnTiming.\(timing.rawValue)")
+            }
+            if key == "hudColorMode", let mode = HUDColorMode(rawValue: value) {
+                return L10n.string("general.hudColorMode.\(mode.rawValue)")
+            }
             if key == "ambiguityResolution",
                let resolution = GestureAmbiguityResolution(rawValue: value)
             {

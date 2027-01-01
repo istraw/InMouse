@@ -16,6 +16,8 @@ protocol GesturePermissionProviding: AnyObject {
 extension PermissionManager: GesturePermissionProviding {}
 
 protocol MouseGestureEventSource: AnyObject {
+    var canIdentifyMagicMouseSender: Bool { get }
+    var magicMousePress: MagicMousePressFilter { get }
     var watchedButtons: Set<MouseTriggerButton> { get set }
     var onEvent: ((MouseEventTap.EventKind, UInt64) -> Void)? { get set }
     /// Receives the Quartz location and modifier flags of the down edge so the
@@ -42,7 +44,9 @@ protocol MouseGestureEventSource: AnyObject {
     ) -> Bool
 }
 
-extension MouseEventTap: MouseGestureEventSource {}
+extension MouseEventTap: MouseGestureEventSource {
+    var canIdentifyMagicMouseSender: Bool { SMTrackpadPrepareEventSender() }
+}
 
 protocol ModifierGestureEventSource: AnyObject {
     var watchedKeys: Set<GestureModifierKey> { get set }
@@ -64,6 +68,7 @@ protocol ModifierGestureEventSource: AnyObject {
 extension ModifierEventTap: ModifierGestureEventSource {}
 
 protocol TrackpadClickEventSource: AnyObject {
+    var magicMousePress: MagicMousePressFilter { get }
     /// Armed presses can only be swallowed while this is true; otherwise the
     /// tap is listen-only.
     var interceptsPresses: Bool { get set }
@@ -86,19 +91,23 @@ struct GestureRuntimeConfiguration: Equatable, Sendable {
     var minimumStrokeDistance: CGFloat
     var pathMatchThreshold: Double
     var showsHUD: Bool
-    /// Live trail recolor while drawing when no candidate remains hopeful.
-    var showsLiveMismatchFeedback: Bool
+    var hudColorMode: HUDColorMode
     /// Live HUD badge naming the gesture releasing now would run.
     var showsLiveMatchHint: Bool = false
     var directTrackpadEnabled: Bool
     /// Compiled app policies and groups consulted on every session begin.
     var appRules: GestureAppRules = .empty
     var ambiguityResolution: GestureAmbiguityResolution = .reject
+    /// Nil keeps pointer return disabled.
+    var pointerReturnTiming: PointerReturnTiming? = nil
+    /// Nil keeps Trackpad Draw release-only.
+    var trackpadDrawDwellMs: Double? = nil
 }
 
 enum GestureRuntimeConfigurationError: Error, Equatable, Sendable {
     case duplicateProfileID(UUID)
     case invalidDrawnPath(UUID)
+    case invalidTrackpadDrawDwellMs(Double)
 }
 
 enum GestureRuntimeLifecycle: Equatable, Sendable {
@@ -116,6 +125,8 @@ enum GestureInputFailure: Equatable, Sendable {
     case multitouchFrameworkUnavailable
     case multitouchSymbolMissing(String)
     case multitouchDeviceUnavailable
+    case multitouchPartial
+    case magicMouseSender
     case multitouchInvalidDimensions
     case multitouchInvalidFrame
     case multitouchStartFailed(String)
@@ -126,7 +137,16 @@ enum GestureInputChannelStatus: Equatable, Sendable {
     case notRequested
     case stopped
     case listening
+    case waitingForDevices
+    case degraded(GestureInputFailure)
     case failed(GestureInputFailure)
+
+    var receivesInput: Bool {
+        switch self {
+        case .listening, .degraded: return true
+        case .waitingForDevices, .notRequested, .stopped, .failed: return false
+        }
+    }
 }
 
 struct GestureRuntimeInputStatuses: Equatable, Sendable {
@@ -137,7 +157,7 @@ struct GestureRuntimeInputStatuses: Equatable, Sendable {
     var trackpadClick: GestureInputChannelStatus = .notRequested
 
     var isAnyListening: Bool {
-        [mouse, modifier, multitouch, trackpadClick].contains(.listening)
+        [mouse, modifier, multitouch, trackpadClick].contains(where: \.receivesInput)
     }
 }
 
@@ -252,9 +272,11 @@ final class GestureDiagnosticSession {
 
 protocol MultitouchFrameSource: AnyObject {
     var isRunning: Bool { get }
+    var deviceState: MultitouchDeviceState? { get }
 
     func start(
         onFrame: @escaping @Sendable (TrackpadTouchFrame) -> Void,
+        onDeviceChange: @escaping @Sendable (MultitouchDeviceState) -> Void,
         onFailure: @escaping @Sendable (
             MultitouchSupportAdapterError
         ) -> Void

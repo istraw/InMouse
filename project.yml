@@ -49,7 +49,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.strokemouse.app
         APP_DISPLAY_NAME: InMouse
         MARKETING_VERSION: "0.1.3"
-        CURRENT_PROJECT_VERSION: "1028"
+        CURRENT_PROJECT_VERSION: "1033"
         SPARKLE_PUBLIC_KEY: "5UKJ9bGhg6OCmFiD/m9U/jG6Cd3rEWkNDijwvz+CLhk="
         INFOPLIST_FILE: StrokeMouse/Resources/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: StrokeMouse/Core/Trackpad/MultitouchSupportBridge.h
@@ -82,6 +82,7 @@ targets:
         product: Sparkle
       - package: PermissionFlow
         product: PermissionFlow
+      - sdk: IOKit.framework
     scheme:
       testTargets:
         - StrokeMouseTests

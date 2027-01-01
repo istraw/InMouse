@@ -23,6 +23,12 @@ enum WindowActionSelection: Hashable, Identifiable {
         }
     }
 
+    var layoutHintKey: String? {
+        guard case .window(let command) = self, command.nativeLayoutIdentifier != nil else { return nil }
+        guard command.arrangesMultipleWindows else { return "window.nativeLayoutHint" }
+        return command.fallbackLayout == nil ? "window.arrangementsHint" : "window.sideBySideHint"
+    }
+
     var id: String {
         switch self {
         case .customWindow: return "window.custom"
@@ -67,9 +73,7 @@ enum WindowActionGroup: String, CaseIterable, Identifiable {
                     .tileTopLeft, .tileTopRight, .tileBottomLeft, .tileBottomRight, .center]
                 .map { .window($0) } + [.customWindow]
         case .arrangements:
-            return [WindowCommand.arrangeLeftAndRight, .arrangeRightAndLeft, .arrangeTopAndBottom, .arrangeBottomAndTop,
-                    .arrangeLeftThreeUp, .arrangeRightThreeUp, .arrangeTopThreeUp, .arrangeBottomThreeUp,
-                    .arrangeQuarters].map { .window($0) }
+            return WindowCommand.multiWindowArrangements.map { .window($0) }
         case .screen:
             return [WindowCommand.maximizeHeight, .maximizeWidth, .nextScreen].map { .window($0) }
         case .applications:
@@ -105,6 +109,7 @@ struct ActionPickerView: View {
     @State private var computerCommand: BuiltinCommand = .sleep
     @State private var finderCommand: BuiltinCommand = .finderNewWindow
     @State private var wallpaperDirectory: String?
+    @State private var openFolderPath: String?
     @State private var systemShortcutStatus = SystemShortcutStatus.unknown
     @State private var appleScriptPreset: AppleScriptPreset = .sleep
     @State private var appleScript = AppleScriptPreset.sleep.source ?? ""
@@ -441,8 +446,8 @@ struct ActionPickerView: View {
                 .onChange(of: windowActionSelection) { _, newValue in
                     action = newValue == .customWindow ? .customWindow(windowLayout) : newValue.action
                 }
-                if case .window(let command) = windowActionSelection, command.nativeLayoutIdentifier != nil {
-                    Text(L10n.string(command.arrangesMultipleWindows ? "window.arrangementsHint" : "window.nativeLayoutHint"))
+                if let hintKey = windowActionSelection.layoutHintKey {
+                    Text(L10n.string(hintKey))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -528,6 +533,19 @@ struct ActionPickerView: View {
         }
     }
 
+    private var builtinCategory: Binding<BuiltinCommandCategory> {
+        Binding(get: {
+            builtinCommand.wrappedValue.category
+        }, set: { category in
+            guard let first = category.commands.first else { return }
+            selectBuiltin(first, promptForFolder: false)
+        })
+    }
+
+    private var builtinCategoryCommands: [BuiltinCommand] {
+        builtinCommand.wrappedValue.category.commands
+    }
+
     private var builtinCommand: Binding<BuiltinCommand> {
         Binding(get: {
             switch kind {
@@ -537,32 +555,72 @@ struct ActionPickerView: View {
             default: return computerCommand
             }
         }, set: { command in
-            stopRecording()
-            switch command.group {
-            case .desktop: desktopCommand = command
-            case .browser: browserCommand = command
-            case .system: computerCommand = command
-            case .finder: finderCommand = command
-            }
-            if let legacy = command.legacySystemCommand {
-                systemAction = SystemAction(command: legacy)
-                refreshSystemShortcutStatus()
-                action = .system(systemAction)
-            } else {
-                applyBuiltin(command)
-            }
+            selectBuiltin(command, promptForFolder: true)
         })
     }
 
+    private func selectBuiltin(_ command: BuiltinCommand, promptForFolder: Bool) {
+        stopRecording()
+        switch command.group {
+        case .desktop: desktopCommand = command
+        case .browser: browserCommand = command
+        case .system: computerCommand = command
+        case .finder: finderCommand = command
+        }
+        if let legacy = command.legacySystemCommand {
+            systemAction = SystemAction(command: legacy)
+            refreshSystemShortcutStatus()
+            action = .system(systemAction)
+        } else {
+            applyBuiltin(command)
+            if promptForFolder,
+               command == .finderOpenFolder,
+               openFolderPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false
+            {
+                DispatchQueue.main.async {
+                    chooseOpenFolder()
+                }
+            }
+        }
+    }
+
     private func applyBuiltin(_ command: BuiltinCommand) {
-        action = BuiltinAction(command: command,
-            wallpaperDirectory: command == .randomWallpaper ? wallpaperDirectory : nil).gestureAction
+        action = BuiltinAction(
+            command: command,
+            wallpaperDirectory: command == .randomWallpaper ? wallpaperDirectory : nil,
+            folderPath: command == .finderOpenFolder ? openFolderPath : nil
+        ).gestureAction
+    }
+
+    private func chooseOpenFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = true
+        panel.prompt = L10n.string("builtin.chooseOpenFolder")
+        panel.message = L10n.string("builtin.openFolderHint")
+        if let openFolderPath, FileManager.default.fileExists(atPath: openFolderPath) {
+            panel.directoryURL = URL(fileURLWithPath: openFolderPath, isDirectory: true)
+        }
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            openFolderPath = url.standardizedFileURL.path
+            applyBuiltin(.finderOpenFolder)
+        }
     }
 
     @ViewBuilder
     private var builtinEditor: some View {
+        if builtinGroup.categories.count > 1 {
+            Picker(L10n.string("builtin.category"), selection: builtinCategory) {
+                ForEach(builtinGroup.categories) { category in
+                    Text(L10n.string(category.displayKey)).tag(category)
+                }
+            }
+        }
         Picker(L10n.string("builtin.command"), selection: builtinCommand) {
-            ForEach(builtinGroup.commands) { command in
+            ForEach(builtinCategoryCommands) { command in
                 Text(L10n.string(command.displayKey)).tag(command)
             }
         }
@@ -608,6 +666,25 @@ struct ActionPickerView: View {
             }
             Text(L10n.string("builtin.wallpaperFolderHint"))
                 .font(.caption).foregroundStyle(.secondary)
+        }
+        if builtinCommand.wrappedValue == .finderOpenFolder {
+            Button(L10n.string("builtin.chooseOpenFolder"), systemImage: "folder") {
+                chooseOpenFolder()
+            }
+            if let openFolderPath, !openFolderPath.isEmpty {
+                Text(openFolderPath)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .textSelection(.enabled)
+            } else {
+                Text(L10n.string("builtin.error.invalidFolder"))
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+            Text(L10n.string("builtin.openFolderHint"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -836,6 +913,7 @@ struct ActionPickerView: View {
             case .finder: finderCommand = builtin.command
             }
             wallpaperDirectory = builtin.wallpaperDirectory
+            openFolderPath = builtin.folderPath
         case .shortcutSequence(let chords):
             guard let first = chords.first else { break }
             orderedChord = first

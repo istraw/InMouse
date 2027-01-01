@@ -17,6 +17,8 @@ final class PortableSettingsTests: XCTestCase {
         ).keys
 
         XCTAssertEqual(settings.minStrokeDistance, 75)
+        XCTAssertEqual(settings.trackpadDrawDwellEnabled, true)
+        XCTAssertEqual(settings.trackpadDrawDwellMs, 450)
         XCTAssertEqual(settings.matchThreshold, 0.77)
         XCTAssertEqual(
             settings.ambiguityResolution,
@@ -28,13 +30,14 @@ final class PortableSettingsTests: XCTestCase {
             Set(keys),
             Set([
                 "minStrokeDistance", "matchThreshold", "ambiguityResolution",
-                "appearance",
+                "trackpadDrawDwellEnabled", "trackpadDrawDwellMs",
+                "returnPointer", "pointerReturnTiming", "appearance",
                 "menuBarIconStyle", "language", "pinnedGestureAppBundleIds",
                 "showGestureHUD", "includeGestureHUDInCaptures",
                 "directTrackpadEnabled", "hudLineColor", "hudLineWidth",
                 "hudStartColor", "hudStartBorderEnabled", "hudStartBorderColor",
                 "hudShowStartPoint", "hudStartPointRadius", "showMatchToast",
-                "showMissToast", "showLiveMismatchFeedback",
+                "showMissToast", "showLiveMismatchFeedback", "hudColorMode",
                 "hudMismatchLineColor", "showLiveMatchHint",
             ])
         )
@@ -64,6 +67,8 @@ final class PortableSettingsTests: XCTestCase {
             destination.string(forKey: PreferenceKey.ambiguityResolution),
             GestureAmbiguityResolution.chooseBest.rawValue
         )
+        XCTAssertTrue(destination.bool(forKey: PreferenceKey.returnPointer))
+        XCTAssertEqual(PointerReturnTiming.load(from: destination), .afterAction)
         XCTAssertTrue(destination.bool(forKey: PreferenceKey.gesturesEnabled))
         XCTAssertFalse(destination.bool(
             forKey: PreferenceKey.automaticallyChecksForUpdates
@@ -216,6 +221,150 @@ final class PortableSettingsTests: XCTestCase {
         )
     }
 
+    func testTrackpadDrawDwellLegacyMergeKeepsLocalAndRestoreUsesDefaults() throws {
+        let defaults = makeDefaults()
+        defer { clear(defaults) }
+        var legacy = PortableSettingsV1.capture(from: defaults)
+        XCTAssertEqual(legacy.trackpadDrawDwellEnabled, false)
+        XCTAssertEqual(legacy.trackpadDrawDwellMs, 300)
+        legacy.trackpadDrawDwellEnabled = nil
+        legacy.trackpadDrawDwellMs = nil
+        let decoded = try JSONDecoder().decode(PortableSettingsV1.self, from: JSONEncoder().encode(legacy))
+        XCTAssertNil(decoded.mergeValues["trackpadDrawDwellEnabled"])
+        XCTAssertNil(decoded.mergeValues["trackpadDrawDwellMs"])
+
+        seedPortableValues(in: defaults)
+        let local = PortableSettingsV1.capture(from: defaults)
+        let merged = try local.replacingMergeValues(decoded.mergeValues)
+        XCTAssertEqual(merged.trackpadDrawDwellEnabled, true)
+        XCTAssertEqual(merged.trackpadDrawDwellMs, 450)
+        try decoded.apply(to: defaults)
+        XCTAssertFalse(defaults.bool(forKey: PreferenceKey.trackpadDrawDwellEnabled))
+        XCTAssertEqual(defaults.double(forKey: PreferenceKey.trackpadDrawDwellMs), 300)
+    }
+
+    func testTrackpadDrawDwellMergeValidatesBeforeApplying() throws {
+        let defaults = makeDefaults()
+        defer { clear(defaults) }
+        let original = PortableSettingsV1.capture(from: defaults)
+        var values = original.mergeValues
+        values["trackpadDrawDwellEnabled"] = .bool(true)
+        for delay in [150.0, 800] {
+            values["trackpadDrawDwellMs"] = .number(delay)
+            let merged = try original.replacingMergeValues(values)
+            XCTAssertEqual(merged.trackpadDrawDwellEnabled, true)
+            XCTAssertEqual(merged.trackpadDrawDwellMs, delay)
+            try merged.apply(to: defaults)
+            XCTAssertEqual(PortableSettingsV1.capture(from: defaults), merged)
+        }
+        for delay in [149.0, 801, .infinity, .nan] {
+            values["trackpadDrawDwellMs"] = .number(delay)
+            XCTAssertThrowsError(try original.replacingMergeValues(values))
+            var invalid = original
+            invalid.trackpadDrawDwellMs = delay
+            XCTAssertThrowsError(try invalid.apply(to: defaults))
+            XCTAssertTrue(defaults.bool(forKey: PreferenceKey.trackpadDrawDwellEnabled))
+            XCTAssertEqual(defaults.double(forKey: PreferenceKey.trackpadDrawDwellMs), 800)
+        }
+    }
+
+    func testPointerReturnDefaultsAndLegacyRestore() throws {
+        let defaults = makeDefaults()
+        defer { clear(defaults) }
+        let original = PortableSettingsV1.capture(from: defaults)
+        XCTAssertEqual(original.returnPointer, false)
+        XCTAssertEqual(original.pointerReturnTiming, .beforeAction)
+
+        var legacy = original
+        legacy.returnPointer = nil
+        legacy.pointerReturnTiming = nil
+        let data = try JSONEncoder().encode(legacy)
+        let decoded = try JSONDecoder().decode(PortableSettingsV1.self, from: data)
+        XCTAssertNil(decoded.mergeValues["returnPointer"])
+        XCTAssertNil(decoded.mergeValues["pointerReturnTiming"])
+        seedPortableValues(in: defaults)
+        let local = PortableSettingsV1.capture(from: defaults)
+        let merged = try local.replacingMergeValues(decoded.mergeValues)
+        XCTAssertEqual(merged.returnPointer, true)
+        XCTAssertEqual(merged.pointerReturnTiming, .afterAction)
+        try decoded.apply(to: defaults)
+        XCTAssertFalse(defaults.bool(forKey: PreferenceKey.returnPointer))
+        XCTAssertEqual(PointerReturnTiming.load(from: defaults), .beforeAction)
+    }
+
+    func testPointerReturnMergesAndRejectsUnknownTiming() throws {
+        let defaults = makeDefaults()
+        defer { clear(defaults) }
+        let local = PortableSettingsV1.capture(from: defaults)
+        var values = local.mergeValues
+        values["returnPointer"] = .bool(true)
+        values["pointerReturnTiming"] = .string("afterAction")
+        let merged = try local.replacingMergeValues(values)
+        try merged.apply(to: defaults)
+        XCTAssertEqual(PortableSettingsV1.capture(from: defaults), merged)
+
+        values["pointerReturnTiming"] = .string("unknown")
+        XCTAssertThrowsError(try local.replacingMergeValues(values))
+        let data = try JSONEncoder().encode(merged)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        object["pointerReturnTiming"] = "unknown"
+        XCTAssertThrowsError(try JSONDecoder().decode(
+            PortableSettingsV1.self, from: JSONSerialization.data(withJSONObject: object)
+        ))
+    }
+
+    func testLegacyColorModeOverwritesAndMergesAsOneChoice() throws {
+        let defaults = makeDefaults()
+        defer { clear(defaults) }
+        HUDColorMode.liveMatch.save(to: defaults)
+        let local = PortableSettingsV1.capture(from: defaults)
+        let encoded = try JSONEncoder().encode(local)
+        XCTAssertEqual(try JSONDecoder().decode(PortableSettingsV1.self, from: encoded), local)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        object.removeValue(forKey: "hudColorMode")
+        let empty = GestureConfigFile(version: Constants.configVersion, gestures: [])
+
+        for enabled in [false, true] {
+            object["showLiveMismatchFeedback"] = enabled
+            let legacy = try JSONDecoder().decode(
+                PortableSettingsV1.self,
+                from: JSONSerialization.data(withJSONObject: object)
+            )
+            let expected: HUDColorMode = enabled ? .viability : .fixed
+            XCTAssertNil(legacy.hudColorMode)
+            try legacy.apply(to: defaults)
+            XCTAssertEqual(HUDColorMode.load(from: defaults), expected)
+
+            let plan = try BackupMergePlanner.plan(
+                local: empty, backup: empty,
+                localSettings: local.mergeValues, backupSettings: legacy.mergeValues
+            )
+            XCTAssertEqual(plan.settingConflicts.map(\.key), ["hudColorMode"])
+            for choice: BackupSettingConflictDecision in [.keepLocal, .useBackup] {
+                let merged = try plan.resolve(decisions: .init(settings: ["hudColorMode": choice]))
+                try local.replacingMergeValues(merged.settings).apply(to: defaults)
+                let result = choice == .keepLocal ? HUDColorMode.liveMatch : expected
+                XCTAssertEqual(HUDColorMode.load(from: defaults), result)
+                XCTAssertEqual(defaults.bool(forKey: PreferenceKey.showLiveMismatchFeedback), result != .fixed)
+            }
+        }
+    }
+
+    func testRejectsUnknownColorModeOnDecodeAndMerge() throws {
+        let defaults = makeDefaults()
+        defer { clear(defaults) }
+        let settings = PortableSettingsV1.capture(from: defaults)
+        let encoded = try JSONEncoder().encode(settings)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        object["hudColorMode"] = "unknown"
+        let data = try JSONSerialization.data(withJSONObject: object)
+        XCTAssertThrowsError(try JSONDecoder().decode(PortableSettingsV1.self, from: data))
+
+        var values = settings.mergeValues
+        values["hudColorMode"] = .string("unknown")
+        XCTAssertThrowsError(try settings.replacingMergeValues(values))
+    }
+
     func testCaptureDefaultsMissingAmbiguityResolutionToReject() {
         let defaults = makeDefaults()
         defer { clear(defaults) }
@@ -294,6 +443,8 @@ final class PortableSettingsTests: XCTestCase {
 
     private func seedPortableValues(in defaults: UserDefaults) {
         defaults.set(75.0, forKey: PreferenceKey.minStrokeDistance)
+        defaults.set(true, forKey: PreferenceKey.trackpadDrawDwellEnabled)
+        defaults.set(450.0, forKey: PreferenceKey.trackpadDrawDwellMs)
         defaults.set(0.77, forKey: PreferenceKey.matchThreshold)
         defaults.set(
             GestureAmbiguityResolution.chooseBest.rawValue,
@@ -324,7 +475,9 @@ final class PortableSettingsTests: XCTestCase {
         defaults.set("#AABBCC40", forKey: PreferenceKey.hudStartBorderColor)
         defaults.set(false, forKey: PreferenceKey.showMatchToast)
         defaults.set(false, forKey: PreferenceKey.showMissToast)
-        defaults.set(true, forKey: PreferenceKey.showLiveMismatchFeedback)
+        defaults.set(true, forKey: PreferenceKey.returnPointer)
+        defaults.set(PointerReturnTiming.afterAction.rawValue, forKey: PreferenceKey.pointerReturnTiming)
+        HUDColorMode.liveMatch.save(to: defaults)
         defaults.set("#AABBCCDD", forKey: PreferenceKey.hudMismatchLineColor)
         defaults.set(false, forKey: PreferenceKey.showLiveMatchHint)
     }

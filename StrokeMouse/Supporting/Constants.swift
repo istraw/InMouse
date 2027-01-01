@@ -19,6 +19,8 @@ enum Constants {
     static let windowLayoutConfigVersion = 8
     static let builtinActionsConfigVersion = 9
     static let nativeWindowLayoutsConfigVersion = 10
+    // InMouse already uses v9 and v10 for built-in actions and native layouts.
+    static let magicMouseConfigVersion = 11
 
     /// Personal releases use an independent signed Sparkle update feed.
     static let usesManualUpdates = false
@@ -39,6 +41,8 @@ enum Constants {
 
     /// Minimum path length (points) before a gesture is considered intentional.
     static let defaultMinStrokeDistance: CGFloat = 40
+    static let defaultTrackpadDrawDwellMs = 300.0
+    static let trackpadDrawDwellRange: ClosedRange<Double> = 150...800
     /// Douglas–Peucker simplification epsilon in normalized space.
     static let pathSimplifyEpsilon: CGFloat = 0.02
     /// Free-path template match acceptance threshold (0...1, higher is better).
@@ -57,7 +61,7 @@ enum Constants {
     static let defaultHUDStartBorderColorHex = "#FFFFFFE6"
     static let defaultHUDStartPointRadius: CGFloat = 7
     static let defaultHUDLineColorHex = "#3B82F6FF" // blue
-    /// Default trail color while live feedback marks the stroke as unlikely.
+    /// Default trail color for unrecognized strokes.
     /// Amber avoids clashing with the default red start-point marker.
     static let defaultHUDMismatchLineColorHex = "#F59E0BFF"
 
@@ -108,8 +112,12 @@ enum PreferenceKey {
     static let gesturesEnabled = "gesturesEnabled"
     static let triggerButton = "triggerButton"
     static let minStrokeDistance = "minStrokeDistance"
+    static let trackpadDrawDwellEnabled = "trackpadDrawDwellEnabled"
+    static let trackpadDrawDwellMs = "trackpadDrawDwellMs"
     static let matchThreshold = "matchThreshold"
     static let ambiguityResolution = "ambiguityResolution"
+    static let returnPointer = "returnPointer"
+    static let pointerReturnTiming = "pointerReturnTiming"
     static let appearance = "appearanceMode"
     static let menuBarIconStyle = "menuBarIconStyle"
     static let language = "languageOverride"
@@ -133,6 +141,7 @@ enum PreferenceKey {
     static let hudStartPointRadius = "hudStartPointRadius"
     static let showMatchToast = "showMatchToast"
     static let showMissToast = "showMissToast"
+    static let hudColorMode = "hudColorMode"
     static let showLiveMismatchFeedback = "showLiveMismatchFeedback"
     static let showLiveMatchHint = "showLiveMatchHint"
     static let hudMismatchLineColor = "hudMismatchLineColor"

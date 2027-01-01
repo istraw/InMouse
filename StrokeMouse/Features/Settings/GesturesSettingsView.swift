@@ -90,6 +90,17 @@ struct GesturesSettingsView: View {
         return items.sorted(using: sortOrder)
     }
 
+    private var hasActiveFilters: Bool {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || enabledFilter != .all
+            || inputFilter != .all
+    }
+
+    private var showsScopeColumn: Bool {
+        if case .app = sidebarSelection { return true }
+        return false
+    }
+
     private func allSelected(_ displayed: [GestureProfile]) -> Bool {
         let ids = Set(displayed.map(\.id))
         return !ids.isEmpty && ids.isSubset(of: selection)
@@ -551,16 +562,18 @@ struct GesturesSettingsView: View {
 
             Group {
                 if appState.configStore.gestures.isEmpty, pinnedAppBundleIds.isEmpty, case .global = sidebarSelection {
-                    ContentUnavailableView(
-                        L10n.string("gestures.emptyTitle"),
+                    emptyStateView(
+                        title: L10n.string("gestures.emptyTitle"),
                         systemImage: "hand.draw",
-                        description: Text(L10n.string("gestures.emptySubtitle"))
+                        description: L10n.string("gestures.emptySubtitle"),
+                        offersClearFilters: false
                     )
                 } else if displayed.isEmpty {
-                    ContentUnavailableView(
-                        emptyTitle,
+                    emptyStateView(
+                        title: emptyTitle,
                         systemImage: emptySystemImage,
-                        description: Text(emptySubtitle)
+                        description: emptySubtitle,
+                        offersClearFilters: hasActiveFilters
                     )
                 } else {
                     gestureTable(displayed)
@@ -572,11 +585,33 @@ struct GesturesSettingsView: View {
         .background(chromeSurfaceColor)
     }
 
+    private func emptyStateView(
+        title: String,
+        systemImage: String,
+        description: String,
+        offersClearFilters: Bool
+    ) -> some View {
+        ContentUnavailableView {
+            Label(title, systemImage: systemImage)
+        } description: {
+            Text(description)
+        } actions: {
+            if offersClearFilters {
+                Button(L10n.string("gestures.clearFilters")) {
+                    clearFilters()
+                }
+                .buttonStyle(.borderedProminent)
+            } else {
+                Button(L10n.string("gestures.emptyAddAction")) {
+                    addMouseDrawGesture()
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+    }
+
     private var emptyTitle: String {
-        if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || enabledFilter != .all
-            || inputFilter != .all
-        {
+        if hasActiveFilters {
             return L10n.string("gestures.filterEmptyTitle")
         }
         switch sidebarSelection {
@@ -590,10 +625,7 @@ struct GesturesSettingsView: View {
     }
 
     private var emptySubtitle: String {
-        if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || enabledFilter != .all
-            || inputFilter != .all
-        {
+        if hasActiveFilters {
             return L10n.string("gestures.filterEmptySubtitle")
         }
         switch sidebarSelection {
@@ -607,10 +639,7 @@ struct GesturesSettingsView: View {
     }
 
     private var emptySystemImage: String {
-        if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || enabledFilter != .all
-            || inputFilter != .all
-        {
+        if hasActiveFilters {
             return "line.3.horizontal.decrease.circle"
         }
         return "hand.draw"
@@ -636,12 +665,7 @@ struct GesturesSettingsView: View {
                 Menu {
                     Section(L10n.string("gestures.add.drawn")) {
                         Button(L10n.string("gestures.add.mouseDraw")) {
-                            editorProfile = makeNewProfile(
-                                input: .drawn(DrawnGesture(
-                                    activation: .mouse(.default),
-                                    points: []
-                                ))
-                            )
+                            addMouseDrawGesture()
                         }
                         Button(L10n.string("gestures.add.modifierDraw")) {
                             editorProfile = makeNewProfile(
@@ -698,6 +722,33 @@ struct GesturesSettingsView: View {
                         Button(L10n.string("editor.direct.transform.rotate")) {
                             editorProfile = makeNewProfile(
                                 input: .trackpad(.rotate(.two, .clockwise))
+                            )
+                        }
+                    }
+                    Menu(L10n.string("gestures.add.magicMouse")) {
+                        Button(L10n.string("editor.direct.category.tap")) {
+                            editorProfile = makeNewProfile(
+                                input: .magicMouse(.tap(.two, .single))
+                            )
+                        }
+                        Button(L10n.string("editor.direct.category.click")) {
+                            editorProfile = makeNewProfile(
+                                input: .magicMouse(.click(.two, .single))
+                            )
+                        }
+                        Button(L10n.string("editor.direct.category.swipe")) {
+                            editorProfile = makeNewProfile(
+                                input: .magicMouse(.swipe(.two, .up))
+                            )
+                        }
+                        Button(L10n.string("editor.direct.transform.pinch")) {
+                            editorProfile = makeNewProfile(
+                                input: .magicMouse(.pinch(.outward))
+                            )
+                        }
+                        Button(L10n.string("editor.magicMouse.category.tipTap")) {
+                            editorProfile = makeNewProfile(
+                                input: .magicMouse(.tipTap(.right))
                             )
                         }
                     }
@@ -812,119 +863,161 @@ struct GesturesSettingsView: View {
 
     // MARK: - Table
 
+    @ViewBuilder
     private func gestureTable(_ displayed: [GestureProfile]) -> some View {
         // Restored backups and older libraries can already contain conflicts.
         let movementConflictIDs = MouseMovementConflict.conflictingIDs(in: appState.configStore.gestures)
-        return Table(displayed, selection: $selection, sortOrder: $sortOrder) {
-            TableColumn(L10n.string("gestures.col.enabled")) { gesture in
-                Toggle("", isOn: Binding(
-                    get: { gesture.isEnabled },
-                    set: { setEnabled(gesture, enabled: $0) }
-                ))
-                .labelsHidden()
-                .toggleStyle(.checkbox)
-                .controlSize(.small)
-            }
-            .width(min: 52, ideal: 60, max: 70)
 
-            TableColumn(L10n.string("gestures.col.pattern")) { gesture in
-                GestureInputMiniPreview(
-                    input: gesture.input,
-                    isEnabled: gesture.isEnabled
-                )
-                .frame(width: 48, height: 28)
-            }
-            .width(min: 56, ideal: 64, max: 80)
+        if showsScopeColumn {
+            gestureTableInteractions(
+                Table(displayed, selection: $selection, sortOrder: $sortOrder) {
+                    gestureColumns(
+                        movementConflictIDs: movementConflictIDs,
+                        includesScopeColumn: true
+                    )
 
-            TableColumn(L10n.string("gestures.col.name"), value: \.name) { gesture in
-                HStack(spacing: 4) {
-                    Text(gesture.name)
-                        .lineLimit(1)
-                        .foregroundStyle(gesture.isEnabled ? .primary : .secondary)
-                    if movementConflictIDs.contains(gesture.id) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                            .help(L10n.string("gestures.movementConflictBadge"))
+                    TableColumn(L10n.string("gestures.col.scope")) { gesture in
+                        GestureScopeCell(
+                            scope: gesture.scope,
+                            groupName: gesture.scope.groupID.flatMap {
+                                appState.configStore.appGroup(id: $0)?.name
+                            }
+                        )
                     }
+                    .width(min: 56, ideal: 80, max: 120)
                 }
-            }
-
-            TableColumn(L10n.string("gestures.col.trigger")) { gesture in
-                Text(gesture.input.displaySummary)
-                    .lineLimit(1)
-                    .foregroundStyle(.secondary)
-                    .help(gesture.input.displaySummary)
-            }
-            .width(min: 100, ideal: 180)
-
-            TableColumn(L10n.string("gestures.col.action")) { gesture in
-                Text(actionLabel(for: gesture))
-                    .lineLimit(1)
-                    .foregroundStyle(.secondary)
-            }
-            .width(min: 120, ideal: 180)
-
-            // Scope column: useful for multi-app gestures that appear under one app.
-            TableColumn(L10n.string("gestures.col.scope")) { gesture in
-                GestureScopeCell(
-                    scope: gesture.scope,
-                    groupName: gesture.scope.groupID.flatMap {
-                        appState.configStore.appGroup(id: $0)?.name
-                    }
-                )
-            }
-            .width(min: 72, ideal: 100, max: 160)
+            )
+        } else {
+            gestureTableInteractions(
+                Table(displayed, selection: $selection, sortOrder: $sortOrder) {
+                    gestureColumns(
+                        movementConflictIDs: movementConflictIDs,
+                        includesScopeColumn: false
+                    )
+                }
+            )
         }
-        .contextMenu(forSelectionType: GestureProfile.ID.self) { ids in
-            if !ids.isEmpty {
-                Button(L10n.string("gestures.edit")) {
-                    editSingle(from: ids)
-                }
-                .disabled(ids.count != 1)
+    }
 
-                Button(L10n.string("gestures.duplicate")) {
-                    duplicateSelected(ids)
-                }
-                .disabled(ids.count != 1)
+    @TableColumnBuilder<GestureProfile, KeyPathComparator<GestureProfile>>
+    private func gestureColumns(
+        movementConflictIDs: Set<GestureProfile.ID>,
+        includesScopeColumn: Bool
+    ) -> some TableColumnContent<GestureProfile, KeyPathComparator<GestureProfile>> {
+        TableColumn(L10n.string("gestures.col.enabled")) { gesture in
+            Toggle(L10n.string("gestures.col.enabled"), isOn: Binding(
+                get: { gesture.isEnabled },
+                set: { setEnabled(gesture, enabled: $0) }
+            ))
+            .labelsHidden()
+            .toggleStyle(.checkbox)
+            .controlSize(.small)
+        }
+        .width(min: 42, ideal: 46, max: 54)
 
-                Divider()
+        TableColumn(L10n.string("gestures.col.pattern")) { gesture in
+            GestureInputMiniPreview(
+                input: gesture.input,
+                isEnabled: gesture.isEnabled
+            )
+            .frame(width: 42, height: 24)
+            .accessibilityHidden(true)
+        }
+        .width(min: 44, ideal: 48, max: 56)
 
-                Button(L10n.string("gestures.enableSelected")) {
-                    setEnabled(ids, enabled: true)
+        TableColumn(L10n.string("gestures.col.name"), value: \.name) { gesture in
+            HStack(spacing: 4) {
+                Text(gesture.name)
+                    .lineLimit(1)
+                    .foregroundStyle(gesture.isEnabled ? .primary : .secondary)
+                if movementConflictIDs.contains(gesture.id) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .help(L10n.string("gestures.movementConflictBadge"))
                 }
-                Button(L10n.string("gestures.disableSelected")) {
-                    appState.configStore.setEnabled(ids: ids, enabled: false)
-                }
+            }
+            .help(gesture.name)
+        }
+        .width(
+            min: includesScopeColumn ? 90 : 110,
+            ideal: includesScopeColumn ? 140 : 180
+        )
 
-                Menu(L10n.string("gestures.moveTo")) {
-                    Button(L10n.string("scope.global")) {
-                        moveGestures(ids, to: .global)
+        TableColumn(L10n.string("gestures.col.trigger")) { gesture in
+            Text(gesture.input.displaySummary)
+                .lineLimit(1)
+                .foregroundStyle(.secondary)
+                .help(gesture.input.displaySummary)
+        }
+        .width(
+            min: includesScopeColumn ? 78 : 96,
+            ideal: includesScopeColumn ? 110 : 135
+        )
+
+        TableColumn(L10n.string("gestures.col.action")) { gesture in
+            Text(actionLabel(for: gesture))
+                .lineLimit(1)
+                .foregroundStyle(.secondary)
+                .help(actionLabel(for: gesture))
+        }
+        .width(
+            min: includesScopeColumn ? 105 : 120,
+            ideal: includesScopeColumn ? 160 : 190
+        )
+    }
+
+    private func gestureTableInteractions<Content: View>(_ table: Content) -> some View {
+        table
+            .contextMenu(forSelectionType: GestureProfile.ID.self) { ids in
+                if !ids.isEmpty {
+                    Button(L10n.string("gestures.edit")) {
+                        editSingle(from: ids)
                     }
-                    if !sidebarGroups.isEmpty {
-                        Divider()
-                        ForEach(sidebarGroups) { group in
-                            Button(group.name) {
-                                moveGestures(ids, to: .group(group.id))
+                    .disabled(ids.count != 1)
+
+                    Button(L10n.string("gestures.duplicate")) {
+                        duplicateSelected(ids)
+                    }
+                    .disabled(ids.count != 1)
+
+                    Divider()
+
+                    Button(L10n.string("gestures.enableSelected")) {
+                        setEnabled(ids, enabled: true)
+                    }
+                    Button(L10n.string("gestures.disableSelected")) {
+                        appState.configStore.setEnabled(ids: ids, enabled: false)
+                    }
+
+                    Menu(L10n.string("gestures.moveTo")) {
+                        Button(L10n.string("scope.global")) {
+                            moveGestures(ids, to: .global)
+                        }
+                        if !sidebarGroups.isEmpty {
+                            Divider()
+                            ForEach(sidebarGroups) { group in
+                                Button(group.name) {
+                                    moveGestures(ids, to: .group(group.id))
+                                }
                             }
                         }
                     }
+
+                    Divider()
+
+                    Button(L10n.string("gestures.exportSelected")) {
+                        exportSelected(ids)
+                    }
+
+                    Divider()
+
+                    Button(L10n.string("gestures.delete"), role: .destructive) {
+                        requestDelete(ids)
+                    }
                 }
-
-                Divider()
-
-                Button(L10n.string("gestures.exportSelected")) {
-                    exportSelected(ids)
-                }
-
-                Divider()
-
-                Button(L10n.string("gestures.delete"), role: .destructive) {
-                    requestDelete(ids)
-                }
+            } primaryAction: { ids in
+                editSingle(from: ids)
             }
-        } primaryAction: { ids in
-            editSingle(from: ids)
-        }
     }
 
     // MARK: - Footer
@@ -939,6 +1032,9 @@ struct GesturesSettingsView: View {
                 toggleSelectAllDisplayed()
             }
             .disabled(displayed.isEmpty)
+
+            Divider()
+                .frame(height: 16)
 
             Button(L10n.string("gestures.edit")) {
                 editSingle(from: selection)
@@ -967,6 +1063,9 @@ struct GesturesSettingsView: View {
                 .disabled(appState.configStore.gestures.isEmpty)
             }
 
+            Divider()
+                .frame(height: 16)
+
             Button(L10n.string("gestures.delete"), role: .destructive) {
                 requestDelete(selection)
             }
@@ -982,9 +1081,14 @@ struct GesturesSettingsView: View {
                 isShowingGestureTest = true
             }
 
+            Divider()
+                .frame(height: 16)
+
             Button(L10n.string("gestures.resetDefaults")) {
                 isConfirmingResetDefaults = true
             }
+            .foregroundStyle(.secondary)
+            .help(L10n.string("gestures.resetDefaultsConfirmTitle"))
         }
         .controlSize(.small)
         .lineLimit(1)
@@ -994,6 +1098,15 @@ struct GesturesSettingsView: View {
     }
 
     // MARK: - Sidebar helpers
+
+    private func addMouseDrawGesture() {
+        editorProfile = makeNewProfile(
+            input: .drawn(DrawnGesture(
+                activation: .mouse(.default),
+                points: []
+            ))
+        )
+    }
 
     private func makeNewProfile(input: GestureInput) -> GestureProfile {
         GestureProfile(
@@ -1152,6 +1265,12 @@ struct GesturesSettingsView: View {
         }
     }
 
+    private func clearFilters() {
+        searchText = ""
+        enabledFilter = .all
+        inputFilter = .all
+    }
+
     private func setEnabled(
         _ profile: GestureProfile,
         enabled: Bool
@@ -1215,7 +1334,7 @@ struct GesturesSettingsView: View {
             return true
         }
         let needsConfirmation = profiles.contains { profile in
-            guard case .trackpad = profile.input else { return false }
+            guard profile.input.isTouchSurfaceGesture else { return false }
             return includesDisabled || profile.isEnabled
         }
         guard needsConfirmation else { return true }
@@ -1672,6 +1791,14 @@ private struct GestureInputMiniPreview: View {
                 isEnabled: isEnabled
             )
         case .trackpad(let gesture):
+            iconTile {
+                Text("\(gesture.fingerCount)")
+                    .font(.system(size: 8, weight: .bold))
+                    .padding(2)
+                    .background(.regularMaterial, in: Circle())
+                    .offset(x: 15, y: -8)
+            }
+        case .magicMouse(let gesture):
             iconTile {
                 Text("\(gesture.fingerCount)")
                     .font(.system(size: 8, weight: .bold))

@@ -168,6 +168,21 @@ enum TransformFingerCount: Int, Codable, CaseIterable, Hashable, Identifiable, S
     var id: Int { rawValue }
 }
 
+enum MagicMouseFingerCount: Int, Codable, CaseIterable, Hashable, Identifiable, Sendable {
+    case two = 2
+    case three = 3
+    case four = 4
+
+    var id: Int { rawValue }
+}
+
+enum TipTapSide: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {
+    case left
+    case right
+
+    var id: String { rawValue }
+}
+
 enum TapCount: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {
     case single
     case double
@@ -387,6 +402,99 @@ enum DirectTrackpadGesture: Codable, Equatable, Hashable, Sendable {
     }
 }
 
+/// Surface gestures of an Apple Magic Mouse. All of them start with two
+/// fingers; single-finger input is reserved for pointing and scrolling.
+enum MagicMouseGesture: Codable, Equatable, Hashable, Sendable {
+    case tap(MagicMouseFingerCount, TapCount)
+    /// Physical press of the mouse while the fingers rest on its surface.
+    case click(MagicMouseFingerCount, TapCount)
+    case swipe(MagicMouseFingerCount, CardinalDirection)
+    case pinch(PinchDirection)
+    /// One finger rests while another taps beside it.
+    case tipTap(TipTapSide)
+
+    private enum CodingKeys: String, CodingKey {
+        case type
+        case fingers
+        case tapCount
+        case direction
+        case side
+    }
+
+    private enum Kind: String, Codable {
+        case tap
+        case click
+        case swipe
+        case pinch
+        case tipTap
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        switch try container.decode(Kind.self, forKey: .type) {
+        case .tap:
+            self = .tap(
+                try container.decode(MagicMouseFingerCount.self, forKey: .fingers),
+                try container.decode(TapCount.self, forKey: .tapCount)
+            )
+        case .click:
+            self = .click(
+                try container.decode(MagicMouseFingerCount.self, forKey: .fingers),
+                try container.decode(TapCount.self, forKey: .tapCount)
+            )
+        case .swipe:
+            self = .swipe(
+                try container.decode(MagicMouseFingerCount.self, forKey: .fingers),
+                try container.decode(CardinalDirection.self, forKey: .direction)
+            )
+        case .pinch:
+            self = .pinch(
+                try container.decode(PinchDirection.self, forKey: .direction)
+            )
+        case .tipTap:
+            self = .tipTap(
+                try container.decode(TipTapSide.self, forKey: .side)
+            )
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .tap(let fingers, let count):
+            try container.encode(Kind.tap, forKey: .type)
+            try container.encode(fingers, forKey: .fingers)
+            try container.encode(count, forKey: .tapCount)
+        case .click(let fingers, let count):
+            try container.encode(Kind.click, forKey: .type)
+            try container.encode(fingers, forKey: .fingers)
+            try container.encode(count, forKey: .tapCount)
+        case .swipe(let fingers, let direction):
+            try container.encode(Kind.swipe, forKey: .type)
+            try container.encode(fingers, forKey: .fingers)
+            try container.encode(direction, forKey: .direction)
+        case .pinch(let direction):
+            try container.encode(Kind.pinch, forKey: .type)
+            try container.encode(direction, forKey: .direction)
+        case .tipTap(let side):
+            try container.encode(Kind.tipTap, forKey: .type)
+            try container.encode(side, forKey: .side)
+        }
+    }
+
+    /// Fingers that touch the surface when the gesture runs; TipTap counts
+    /// its resting finger and the tapping one.
+    var fingerCount: Int {
+        switch self {
+        case .tap(let fingers, _), .click(let fingers, _),
+             .swipe(let fingers, _):
+            return fingers.rawValue
+        case .pinch, .tipTap:
+            return 2
+        }
+    }
+}
+
 /// A single click of a mouse button runs the action; nothing is drawn.
 struct MouseButtonGesture: Codable, Equatable, Hashable, Sendable {
     /// Right is excluded: mapping it would swallow every context menu.
@@ -413,6 +521,16 @@ enum GestureInput: Codable, Equatable, Sendable {
     case trackpad(DirectTrackpadGesture)
     case mouseButton(MouseButtonGesture)
     case mouseCombination(MouseCombinationGesture)
+    case magicMouse(MagicMouseGesture)
+
+    /// Trackpad and Magic Mouse gestures share the experimental private
+    /// framework and the Touch Gestures master switch.
+    var isTouchSurfaceGesture: Bool {
+        switch self {
+        case .trackpad, .magicMouse: return true
+        default: return false
+        }
+    }
 
     private enum CodingKeys: String, CodingKey {
         case type
@@ -424,11 +542,14 @@ enum GestureInput: Codable, Equatable, Sendable {
         case trackpad
         case mouseButton
         case mouseCombination
+        case magicMouse
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         switch try container.decode(Kind.self, forKey: .type) {
+        case .magicMouse:
+            self = .magicMouse(try container.decode(MagicMouseGesture.self, forKey: .value))
         case .drawn:
             self = .drawn(try container.decode(DrawnGesture.self, forKey: .value))
         case .trackpad:
@@ -456,6 +577,9 @@ enum GestureInput: Codable, Equatable, Sendable {
             try container.encode(gesture, forKey: .value)
         case .mouseButton(let gesture):
             try container.encode(Kind.mouseButton, forKey: .type)
+            try container.encode(gesture, forKey: .value)
+        case .magicMouse(let gesture):
+            try container.encode(Kind.magicMouse, forKey: .type)
             try container.encode(gesture, forKey: .value)
         }
     }
@@ -575,12 +699,20 @@ enum WindowCommand: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Single-window layouts have a geometric fallback for background windows
-    /// and macOS 14; multi-window arrangements always belong to the system.
+    static let multiWindowArrangements: [WindowCommand] = [
+        .arrangeLeftAndRight, .arrangeRightAndLeft, .arrangeTopAndBottom, .arrangeBottomAndTop,
+        .arrangeLeftThreeUp, .arrangeRightThreeUp, .arrangeTopThreeUp, .arrangeBottomThreeUp,
+        .arrangeQuarters
+    ]
+
+    var arrangesMultipleWindows: Bool { Self.multiWindowArrangements.contains(self) }
+
+    /// When native tiling is unavailable, only the captured window may move.
+    /// Side-by-side pairs keep their requested side without choosing a second window.
     var fallbackLayout: WindowLayout? {
         switch self {
-        case .tileLeft: return .init(x: 0, y: 0, width: 50, height: 100)
-        case .tileRight: return .init(x: 50, y: 0, width: 50, height: 100)
+        case .tileLeft, .arrangeLeftAndRight: return .init(x: 0, y: 0, width: 50, height: 100)
+        case .tileRight, .arrangeRightAndLeft: return .init(x: 50, y: 0, width: 50, height: 100)
         case .tileTop: return .init(x: 0, y: 0, width: 100, height: 50)
         case .tileBottom: return .init(x: 0, y: 50, width: 100, height: 50)
         case .tileTopLeft: return .init(x: 0, y: 0, width: 50, height: 50)
@@ -590,8 +722,6 @@ enum WindowCommand: String, Codable, CaseIterable, Identifiable, Sendable {
         default: return nil
         }
     }
-
-    var arrangesMultipleWindows: Bool { nativeLayoutIdentifier != nil && fallbackLayout == nil }
 
     var isExtended: Bool {
         [.restoreFrame, .restoreMinimized, .minimizeAll, .restoreAllMinimized,
@@ -820,7 +950,12 @@ enum GestureAction: Equatable, Sendable {
         case .system(let system):
             return L10n.string(system.command.displayKey)
         case .builtin(let action):
-            return L10n.string(action.command.displayKey)
+            let title = L10n.string(action.command.displayKey)
+            guard action.command == .finderOpenFolder,
+                  let path = action.folderPath?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !path.isEmpty
+            else { return title }
+            return "\(title) \(path)"
         case .appleScript(let script):
             let preset = AppleScriptPreset.matching(source: script)
             if preset != .custom {
@@ -978,6 +1113,7 @@ enum GestureInputKind: String, Codable, CaseIterable, Hashable, Identifiable, Se
     case mouseCombination
     case trackpadDrawing
     case touchGesture
+    case magicMouseGesture
 
     var id: String { rawValue }
 
@@ -1301,6 +1437,10 @@ struct GestureConfigFile: Codable, Equatable, Sendable {
     /// Fn cannot be decoded safely by v2 releases, including in later chords
     /// and secondary actions, so only libraries using it require v3.
     static func requiredVersion(for gestures: [GestureProfile]) -> Int {
+        if gestures.contains(where: {
+            if case .magicMouse = $0.input { return true }
+            return false
+        }) { return Constants.magicMouseConfigVersion }
         if gestures.contains(where: { profile in
             profile.actions.contains { action in
                 if case .window(let command) = action { return command.nativeLayoutIdentifier != nil }
@@ -1366,7 +1506,7 @@ struct GestureConfigFile: Codable, Equatable, Sendable {
          Constants.extendedActionsConfigVersion, Constants.maximizeWindowConfigVersion,
          Constants.selectionURLConfigVersion, Constants.edgeDrawingConfigVersion,
          Constants.windowLayoutConfigVersion, Constants.builtinActionsConfigVersion,
-         Constants.nativeWindowLayoutsConfigVersion].contains(version)
+         Constants.nativeWindowLayoutsConfigVersion, Constants.magicMouseConfigVersion].contains(version)
             && version >= Self.requiredVersion(for: gestures)
     }
 

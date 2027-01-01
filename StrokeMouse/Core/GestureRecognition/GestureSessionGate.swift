@@ -4,6 +4,14 @@ enum GestureInputSource: Equatable, Sendable {
     case mouse(MouseTriggerButton)
     case modifier(GestureModifierKey)
     case multitouch
+    /// Surface gestures of a Magic Mouse. Never claims the gate: fingers
+    /// rest on the mouse while its buttons and pointer drive other sources.
+    case magicMouse
+
+    /// Sources fed by the private touch device rather than the event taps.
+    var isTouchDevice: Bool {
+        self == .multitouch || self == .magicMouse
+    }
 }
 
 enum GestureInputMatcher {
@@ -30,6 +38,8 @@ enum GestureInputMatcher {
                 return drawn.trackpadModifierKey == key
             }
         case (.multitouch, .trackpad):
+            return true
+        case (.magicMouse, .magicMouse):
             return true
         default:
             return false
@@ -66,13 +76,11 @@ struct GestureInputAdmissionContext: Equatable, Sendable {
                         input: profile.input
                     )
             }
-        case .multitouch:
+        case .multitouch, .magicMouse:
             guard configuration.directTrackpadEnabled else { return false }
             return isDiagnostic || configuration.profiles.contains {
-                guard $0.isEnabled, case .trackpad = $0.input else {
-                    return false
-                }
-                return true
+                $0.isEnabled
+                    && GestureInputMatcher.matches(source: source, input: $0.input)
             }
         }
     }
@@ -91,9 +99,29 @@ final class GestureSessionGate: @unchecked Sendable {
     private var activeAdmission: GestureInputAdmission?
     private var drainingSource: GestureInputSource?
     private var nextAdmissionID: UInt64 = 0
+    private var cancelledModifierThrough: UInt64 = 0
+    private var pointerReturnID: UInt64?
     private var drawEpoch: UInt64 = 0
     private var multitouchEpoch: UInt64 = 0
     private var drawInputsEnabled = true
+    private var trackpadEnabled = false
+    private var magicMouseEnabled = false
+
+    func acceptsFrames(from device: MultitouchDeviceKind) -> Bool {
+        lock.withLock { device == .magicMouse ? magicMouseEnabled : trackpadEnabled }
+    }
+
+    /// A topology reset invalidates even released sequences awaiting delivery
+    /// and transient Magic Mouse admissions. Keep unrelated drawings alive.
+    var touchEpoch: UInt64 { lock.withLock { multitouchEpoch } }
+
+    func invalidateTouchInputs() {
+        lock.withLock {
+            multitouchEpoch &+= 1
+            if activeAdmission?.source.isTouchDevice == true { activeAdmission = nil }
+            if drainingSource?.isTouchDevice == true { drainingSource = nil }
+        }
+    }
 
     var activeSource: GestureInputSource? {
         lock.lock()
@@ -103,14 +131,34 @@ final class GestureSessionGate: @unchecked Sendable {
 
     func updateContext(_ context: GestureInputAdmissionContext) {
         lock.lock()
+        // Configuration changes and entering diagnostics or suppression cancel
+        // pending pointer movement without changing a frozen action target.
+        pointerReturnID = nil
         currentContext = context
+        // A press already queued for main cannot become executable again
+        // just because a pause, suppression or diagnostic session ended.
+        if !context.configuration.isEnabled || context.isSuppressed || context.isDiagnostic {
+            cancelledModifierThrough = nextAdmissionID
+        }
+        trackpadEnabled = context.accepts(.multitouch)
+        magicMouseEnabled = context.accepts(.magicMouse)
         lock.unlock()
+    }
+
+    func invalidatePointerReturn() {
+        lock.withLock { pointerReturnID = nil }
+    }
+
+    /// Even a complete second input still waiting on the main queue supersedes
+    /// the first draw. Check the tap-side admission, not just the visible session.
+    func canReturnPointer(for admissionID: UInt64) -> Bool {
+        lock.withLock { pointerReturnID == admissionID && activeAdmission == nil }
     }
 
     func claim(_ proposed: GestureInputSource) -> GestureInputAdmission? {
         lock.lock()
         defer { lock.unlock() }
-        guard drawInputsEnabled || proposed == .multitouch else {
+        guard proposed != .magicMouse, drawInputsEnabled || proposed.isTouchDevice else {
             return nil
         }
         guard drainingSource == nil else { return nil }
@@ -134,7 +182,7 @@ final class GestureSessionGate: @unchecked Sendable {
     ) -> GestureInputAdmission? {
         lock.lock()
         defer { lock.unlock() }
-        guard drawInputsEnabled || proposed == .multitouch,
+        guard drawInputsEnabled || proposed.isTouchDevice,
               drainingSource == nil,
               activeAdmission == nil
         else {
@@ -150,6 +198,7 @@ final class GestureSessionGate: @unchecked Sendable {
             return nil
         }
         nextAdmissionID &+= 1
+        pointerReturnID = proposed.isTouchDevice ? nil : nextAdmissionID
         return GestureInputAdmission(
             id: nextAdmissionID,
             epoch: epoch(for: proposed),
@@ -174,6 +223,32 @@ final class GestureSessionGate: @unchecked Sendable {
             return
         }
         activeAdmission = nil
+    }
+
+    /// A completed drawing still owns the physical hold. A dwell competes
+    /// with the tap's release and cancellation under the same lock. Keep the
+    /// pointer return valid for a dwell, unlike an interrupted input.
+    @discardableResult
+    func drainModifier(_ key: GestureModifierKey, dwellAdmissionID: UInt64? = nil) -> Bool {
+        lock.withLock {
+            guard let activeAdmission, activeAdmission.source == .modifier(key) else { return false }
+            if let dwellAdmissionID {
+                guard activeAdmission.id == dwellAdmissionID,
+                      dwellAdmissionID > cancelledModifierThrough else { return false }
+            } else {
+                pointerReturnID = nil
+            }
+            self.activeAdmission = nil
+            drainingSource = .modifier(key)
+            return true
+        }
+    }
+
+    func releaseModifier(_ key: GestureModifierKey) {
+        lock.withLock {
+            if activeAdmission?.source == .modifier(key) { activeAdmission = nil }
+            if drainingSource == .modifier(key) { drainingSource = nil }
+        }
     }
 
     @discardableResult
@@ -221,6 +296,8 @@ final class GestureSessionGate: @unchecked Sendable {
     func isValid(_ admission: GestureInputAdmission) -> Bool {
         lock.lock()
         defer { lock.unlock() }
+        if case .modifier = admission.source, !admission.context.isDiagnostic,
+           admission.id <= cancelledModifierThrough { return false }
         return admission.epoch == epoch(for: admission.source)
     }
 
@@ -235,14 +312,15 @@ final class GestureSessionGate: @unchecked Sendable {
             return
         }
         drawInputsEnabled = false
+        pointerReturnID = nil
         drawEpoch &+= 1
         if let activeAdmission,
-           activeAdmission.source != .multitouch
+           !activeAdmission.source.isTouchDevice
         {
             self.activeAdmission = nil
         }
         if let drainingSource,
-           drainingSource != .multitouch
+           !drainingSource.isTouchDevice
         {
             self.drainingSource = nil
         }
@@ -261,6 +339,7 @@ final class GestureSessionGate: @unchecked Sendable {
         let hadActiveAdmission =
             activeAdmission != nil || drainingSource != nil
         drawEpoch &+= 1
+        pointerReturnID = nil
         multitouchEpoch &+= 1
         activeAdmission = nil
         drainingSource = nil
@@ -269,13 +348,14 @@ final class GestureSessionGate: @unchecked Sendable {
     }
 
     private func epoch(for source: GestureInputSource) -> UInt64 {
-        source == .multitouch ? multitouchEpoch : drawEpoch
+        source.isTouchDevice ? multitouchEpoch : drawEpoch
     }
 
     private func advanceEpoch(for source: GestureInputSource) {
-        if source == .multitouch {
+        if source.isTouchDevice {
             multitouchEpoch &+= 1
         } else {
+            pointerReturnID = nil
             drawEpoch &+= 1
         }
     }
@@ -320,9 +400,13 @@ final class MultitouchSessionAdmission: @unchecked Sendable {
                 )
             }
             nextSequenceID &+= 1
+            // A Magic Mouse sequence only freezes the context: fingers rest
+            // on the surface while buttons and pointer serve other sources.
             let sequence = ActiveSequence(
                 id: nextSequenceID,
-                admission: gate.claim(.multitouch)
+                admission: frame.device == .magicMouse
+                    ? gate.transientAdmission(.magicMouse)
+                    : gate.claim(.multitouch)
             )
             activeSequence = sequence
             return MultitouchAdmission(

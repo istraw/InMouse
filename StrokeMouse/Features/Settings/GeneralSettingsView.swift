@@ -10,6 +10,10 @@ struct GeneralSettingsView: View {
     @AppStorage(PreferenceKey.matchThreshold) private var matchThreshold = Constants.freePathMatchThreshold
     @AppStorage(PreferenceKey.ambiguityResolution)
     private var ambiguityResolution = GestureAmbiguityResolution.reject
+    @AppStorage(PreferenceKey.returnPointer) private var returnPointer = false
+    @AppStorage(PreferenceKey.trackpadDrawDwellEnabled) private var trackpadDrawDwellEnabled = false
+    @AppStorage(PreferenceKey.trackpadDrawDwellMs) private var trackpadDrawDwellMs = Constants.defaultTrackpadDrawDwellMs
+    @AppStorage(PreferenceKey.pointerReturnTiming) private var pointerReturnTiming = PointerReturnTiming.beforeAction
     @AppStorage(PreferenceKey.appearance) private var appearanceRaw = AppearanceMode.system.rawValue
     @AppStorage(PreferenceKey.menuBarIconStyle) private var menuBarIconStyle = MenuBarIconStyle.default
     @AppStorage(PreferenceKey.language) private var languageRaw = LanguageOverride.system.rawValue
@@ -26,7 +30,7 @@ struct GeneralSettingsView: View {
     @AppStorage(PreferenceKey.hudStartPointRadius) private var startPointRadius = Double(Constants.defaultHUDStartPointRadius)
     @AppStorage(PreferenceKey.showMatchToast) private var showMatchToast = true
     @AppStorage(PreferenceKey.showMissToast) private var showMissToast = true
-    @AppStorage(PreferenceKey.showLiveMismatchFeedback) private var showLiveMismatchFeedback = false
+    @AppStorage(PreferenceKey.hudColorMode) private var hudColorMode = DrawingStyle.hudColorMode
     @AppStorage(PreferenceKey.showLiveMatchHint) private var showLiveMatchHint = true
     @AppStorage(PreferenceKey.hudMismatchLineColor) private var mismatchLineColorHex = Constants.defaultHUDMismatchLineColorHex
     @AppStorage(PreferenceKey.automaticallyChecksForUpdates) private var automaticallyChecksForUpdates = true
@@ -123,6 +127,9 @@ struct GeneralSettingsView: View {
                 Text(L10n.string("general.ambiguityResolutionHint"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
+                trackpadDrawDwellControls
+                pointerReturnControls
             } header: {
                 Text(L10n.string("general.engine"))
             } footer: {
@@ -223,16 +230,17 @@ struct GeneralSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                Toggle(
-                    L10n.string("general.showLiveMismatchFeedback"),
-                    isOn: $showLiveMismatchFeedback
-                )
+                Picker(L10n.string("general.hudColorMode"), selection: $hudColorMode) {
+                    ForEach(HUDColorMode.allCases, id: \.self) { mode in
+                        Text(L10n.string("general.hudColorMode.\(mode.rawValue)")).tag(mode)
+                    }
+                }
                 .disabled(!showGestureHUD)
-                .onChange(of: showLiveMismatchFeedback) { _, newValue in
-                    appState.updateShowLiveMismatchFeedback(newValue)
+                .onChange(of: hudColorMode) { _, newValue in
+                    appState.updateHUDColorMode(newValue)
                 }
 
-                Text(L10n.string("general.showLiveMismatchFeedbackHint"))
+                Text(L10n.string("general.hudColorMode.\(hudColorMode.rawValue)Hint"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -241,7 +249,7 @@ struct GeneralSettingsView: View {
                     selection: $mismatchLineColor,
                     supportsOpacity: true
                 )
-                .disabled(!showGestureHUD || !showLiveMismatchFeedback)
+                .disabled(!showGestureHUD || hudColorMode == .fixed)
                 .onChange(of: mismatchLineColor) { _, newValue in
                     DrawingStyle.mismatchLineSwiftUIColor = newValue
                     mismatchLineColorHex = DrawingStyle.mismatchLineColorHex
@@ -254,7 +262,7 @@ struct GeneralSettingsView: View {
                         lineColor: lineColor,
                         lineWidth: lineWidth,
                         startRadius: startPointRadius,
-                        mismatchLineColor: showLiveMismatchFeedback ? mismatchLineColor : nil
+                        mismatchLineColor: hudColorMode == .fixed ? nil : mismatchLineColor
                     )
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
@@ -407,7 +415,6 @@ struct GeneralSettingsView: View {
             mismatchLineColor = DrawingStyle.mismatchLineSwiftUIColor
             showMatchToast = DrawingStyle.showMatchToast
             showMissToast = DrawingStyle.showMissToast
-            showLiveMismatchFeedback = DrawingStyle.showLiveMismatchFeedback
             showLiveMatchHint = DrawingStyle.showLiveMatchHint
             automaticallyChecksForUpdates = appState.updaterService.automaticallyChecksForUpdates
             hideMenuBarIcon = appState.prefersHideMenuBarIcon
@@ -428,6 +435,42 @@ struct GeneralSettingsView: View {
         }
     }
 
+    @ViewBuilder
+    private var trackpadDrawDwellControls: some View {
+        Toggle(L10n.string("general.trackpadDrawDwell"), isOn: $trackpadDrawDwellEnabled)
+            .onChange(of: trackpadDrawDwellEnabled) { appState.applyCurrentGestureConfiguration() }
+        if trackpadDrawDwellEnabled {
+            sliderRow(
+                title: L10n.string("general.trackpadDrawDwellDuration"),
+                valueText: "\(trackpadDrawDwellMs.formatted()) \(L10n.string("scroll.unit.ms"))",
+                value: $trackpadDrawDwellMs,
+                range: Constants.trackpadDrawDwellRange,
+                step: 50
+            )
+            .onChange(of: trackpadDrawDwellMs) { appState.applyCurrentGestureConfiguration() }
+            Text(L10n.string("general.trackpadDrawDwellHint"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var pointerReturnControls: some View {
+        Toggle(L10n.string("general.returnPointer"), isOn: $returnPointer)
+            .onChange(of: returnPointer) { appState.applyCurrentGestureConfiguration() }
+        if returnPointer {
+            Picker(L10n.string("general.pointerReturnTiming"), selection: $pointerReturnTiming) {
+                ForEach(PointerReturnTiming.allCases, id: \.self) { timing in
+                    Text(L10n.string("general.pointerReturnTiming.\(timing.rawValue)")).tag(timing)
+                }
+            }
+            .onChange(of: pointerReturnTiming) { appState.applyCurrentGestureConfiguration() }
+        }
+        Text(L10n.string("general.returnPointerHint"))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+
     private var directTrackpadEnabledBinding: Binding<Bool> {
         Binding(
             get: {
@@ -438,7 +481,7 @@ struct GeneralSettingsView: View {
             set: { enabled in
                 if enabled {
                     let hasEnabledTrackpad = appState.configStore.gestures.contains {
-                        guard $0.isEnabled, case .trackpad = $0.input else {
+                        guard $0.isEnabled, $0.input.isTouchSurfaceGesture else {
                             return false
                         }
                         return true
@@ -525,13 +568,13 @@ struct GeneralSettingsView: View {
         startPointRadius = Double(Constants.defaultHUDStartPointRadius)
         lineColorHex = Constants.defaultHUDLineColorHex
         lineColor = DrawingStyle.lineSwiftUIColor
-        showLiveMismatchFeedback = false
+        hudColorMode = .fixed
         showLiveMatchHint = true
         mismatchLineColorHex = Constants.defaultHUDMismatchLineColorHex
         DrawingStyle.mismatchLineColorHex = Constants.defaultHUDMismatchLineColorHex
         mismatchLineColor = DrawingStyle.mismatchLineSwiftUIColor
         appState.updateShowGestureHUD(true)
-        appState.updateShowLiveMismatchFeedback(false)
+        appState.updateHUDColorMode(.fixed)
         appState.updateShowLiveMatchHint(true)
     }
 }

@@ -91,7 +91,12 @@ struct PermissionsSettingsView: View {
                          : L10n.string("common.no"))
                 }
                 LabeledContent(L10n.string("permissions.status")) {
-                    Text(L10n.string(appState.gestureRuntime.statusMessageKey))
+                    Label(
+                        L10n.string(appState.gestureRuntime.statusMessageKey),
+                        systemImage: runtimeStatusSymbol
+                    )
+                        .foregroundStyle(runtimeStatusColor)
+                        .multilineTextAlignment(.trailing)
                 }
                 channelRow(
                     L10n.string("permissions.channel.mouse"),
@@ -113,6 +118,12 @@ struct PermissionsSettingsView: View {
                     Text(L10n.string(appState.scrollEngine.status.messageKey))
                         .foregroundStyle(scrollStatusColor)
                 }
+                Button(L10n.string("permissions.restartEngine")) {
+                    appState.retryGestureInputs()
+                }
+            }
+
+            Section {
                 Toggle(
                     L10n.string("trackpad.directEnabled"),
                     isOn: Binding(
@@ -127,9 +138,9 @@ struct PermissionsSettingsView: View {
                 Text(L10n.string("trackpad.experimentalWarning"))
                     .font(.caption)
                     .foregroundStyle(.orange)
-                Button(L10n.string("permissions.restartEngine")) {
-                    appState.retryGestureInputs()
-                }
+                    .fixedSize(horizontal: false, vertical: true)
+            } header: {
+                Text(L10n.string("permissions.experimental"))
             }
 
             if let failure = appState.configStore.lastFailure {
@@ -160,6 +171,30 @@ struct PermissionsSettingsView: View {
         }
     }
 
+    private var runtimeStatusColor: Color {
+        switch appState.gestureRuntime.statusMessageKey {
+        case "engine.listening":
+            return .green
+        case "engine.needPermission", "engine.degraded", "engine.failed":
+            return .orange
+        default:
+            return .secondary
+        }
+    }
+
+    private var runtimeStatusSymbol: String {
+        switch appState.gestureRuntime.statusMessageKey {
+        case "engine.listening":
+            return "checkmark.circle.fill"
+        case "engine.needPermission", "engine.degraded", "engine.failed":
+            return "exclamationmark.triangle.fill"
+        case "engine.paused", "engine.suppressed", "engine.idle":
+            return "pause.circle"
+        default:
+            return "info.circle"
+        }
+    }
+
     private func clickSourceFrame() -> CGRect {
         let mouse = NSEvent.mouseLocation
         return CGRect(x: mouse.x - 16, y: mouse.y - 16, width: 32, height: 32)
@@ -184,7 +219,7 @@ struct PermissionsSettingsView: View {
                forKey: PreferenceKey.acceptedExperimentalTrackpadRisk
            ),
            appState.configStore.gestures.contains(where: {
-               guard $0.isEnabled, case .trackpad = $0.input else {
+               guard $0.isEnabled, $0.input.isTouchSurfaceGesture else {
                    return false
                }
                return true
@@ -217,7 +252,9 @@ struct PermissionsSettingsView: View {
             return L10n.string("permissions.channel.stopped")
         case .listening:
             return L10n.string("permissions.channel.listening")
-        case .failed(let failure):
+        case .waitingForDevices:
+            return L10n.string("permissions.failure.multitouchWaiting")
+        case .degraded(let failure), .failed(let failure):
             return L10n.string(failure.displayKey)
         }
     }
@@ -227,8 +264,8 @@ struct PermissionsSettingsView: View {
     ) -> String {
         switch status {
         case .listening: return "checkmark.circle.fill"
-        case .failed: return "exclamationmark.triangle.fill"
-        case .notRequested, .stopped: return "pause.circle"
+        case .degraded, .failed: return "exclamationmark.triangle.fill"
+        case .notRequested, .stopped, .waitingForDevices: return "pause.circle"
         }
     }
 
@@ -237,8 +274,8 @@ struct PermissionsSettingsView: View {
     ) -> Color {
         switch status {
         case .listening: return .green
-        case .failed: return .orange
-        case .notRequested, .stopped: return .secondary
+        case .degraded, .failed: return .orange
+        case .notRequested, .stopped, .waitingForDevices: return .secondary
         }
     }
 }
@@ -256,6 +293,10 @@ private extension GestureInputFailure {
             return "permissions.failure.multitouchFramework"
         case .multitouchSymbolMissing:
             return "permissions.failure.multitouchSymbol"
+        case .magicMouseSender:
+            return "permissions.failure.magicMouseSender"
+        case .multitouchPartial:
+            return "permissions.failure.multitouchPartial"
         case .multitouchDeviceUnavailable:
             return "permissions.failure.multitouchDevice"
         case .multitouchInvalidDimensions:

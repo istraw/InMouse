@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Looping stroke demo drawn with Canvas + TimelineView (no external animation deps).
 struct OnboardingStrokeAnimationView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     enum Style {
         /// Single continuous welcome loop (L-shape then return).
         case welcome
@@ -15,14 +17,32 @@ struct OnboardingStrokeAnimationView: View {
     /// Pause while System Settings / permission panel is launching to free main-thread capacity.
     var isPaused: Bool = false
 
+    @ViewBuilder
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isPaused)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
+        if reduceMotion {
             Canvas { canvas, size in
-                draw(in: canvas, size: size, time: t)
+                drawStatic(in: canvas, size: size)
             }
+            .accessibilityHidden(true)
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isPaused)) { context in
+                let t = context.date.timeIntervalSinceReferenceDate
+                Canvas { canvas, size in
+                    draw(in: canvas, size: size, time: t)
+                }
+            }
+            .accessibilityHidden(true)
         }
-        .accessibilityHidden(true)
+    }
+
+    private func drawStatic(in context: GraphicsContext, size: CGSize) {
+        let pathPoints = Self.demoPath(in: size)
+        guard pathPoints.count >= 2 else { return }
+
+        strokePartialPath(ctx: context, points: pathPoints, progress: 1)
+        if let end = pathPoints.last {
+            drawCursor(ctx: context, at: end)
+        }
     }
 
     private func draw(in context: GraphicsContext, size: CGSize, time: TimeInterval) {

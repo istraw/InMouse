@@ -47,7 +47,7 @@ After installing, use **Check for Updates** in the app. Installers and update fe
 
 - Maximize using the native macOS **Fill** command when available, and restore the window's previous position and size.
 - Choose left, right, top, or bottom halves, or any of the four corner quarters.
-- Use native two-, three-, or four-window arrangements on macOS 15 or later. These require the focused foreground window and also rearrange other windows; restoring the previous frame restores only the gesture target.
+- Use native two-, three-, or four-window arrangements on macOS 15 or later with the focused foreground window. If the system can’t arrange two windows side by side, InMouse moves only the target window to the selected half. Restore Previous Frame affects only the target window.
 - Set custom **X, Y, width, and height** as percentages of the screen's usable area, with a live preview.
 - Find actions by category: basic controls, single-window layouts, multiple-window arrangements, size and display, or application windows and switching.
 - Maximize width or height independently, or move a window to the next display.
@@ -93,6 +93,20 @@ Use **Export** in the gesture list to back up your configuration. Configurations
 The default trigger is the right mouse button. Middle and side buttons are also supported.
 
 For **Mouse Draw**, hold the chosen mouse button while drawing in the recording canvas. For **Trackpad Draw**, place the pointer in the canvas, hold one supported modifier key (Fn, Control, Option, Shift, or Command), move the pointer with one finger, and release the modifier. You do not need to press down on the trackpad. Experimental multi-finger **Touch Gestures** are a separate input type.
+
+In **Settings → General**, you can change how drawings look and finish.
+
+- Choose **Live Match Result** as the trail color mode to switch colors when a gesture is recognized, even with text hints off.
+- Turn on pointer return to move the pointer back to the start before the action runs or after it succeeds. Moving the pointer after release cancels the return.
+- Turn on **Run Trackpad Draw on pointer pause** to finish after a pause of 150–800 ms (default 300 ms) once the minimum distance is reached. Releasing the modifier earlier still finishes the drawing. Each hold runs at most one action.
+
+## Magic Mouse gestures
+
+Enable experimental **Touch Gestures** in General settings, then choose **Gestures → + → Magic Mouse Gestures**. The 28 options cover two-, three- and four-finger taps, double taps, clicks, double clicks and four-way swipes, plus two-finger pinch, spread and left or right TipTap.
+
+For TipTap, rest one finger on the mouse and tap to its left or right with another finger. Resting fingers count toward physical clicks. If macOS also responds to a gesture, turn off the conflicting shortcut in **System Settings → Mouse**.
+
+Backups and exports containing Magic Mouse gestures use InMouse format v11. Older InMouse versions cannot open these files.
 
 ## Action categories
 

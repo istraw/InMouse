@@ -3,6 +3,7 @@ import SwiftUI
 
 struct OnboardingPermissionStep: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var onGranted: (() -> Void)?
 
     var body: some View {
@@ -17,7 +18,7 @@ struct OnboardingPermissionStep: View {
                 Image(systemName: trusted ? "checkmark.seal.fill" : "hand.raised.fill")
                     .font(.system(size: 36, weight: .semibold))
                     .foregroundStyle(trusted ? Color.green : Color.accentColor)
-                    .symbolEffect(.bounce, value: trusted)
+                    .symbolEffect(.bounce, value: reduceMotion ? false : trusted)
             }
 
             VStack(spacing: 8) {

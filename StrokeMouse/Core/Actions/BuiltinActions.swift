@@ -5,7 +5,7 @@ import IOKit.pwr_mgt
 import UniformTypeIdentifiers
 
 enum BuiltinActionError: String, LocalizedError {
-    case unsupportedBrowser, unavailable, noWallpaperImages, selectImage, cancelled
+    case unsupportedBrowser, unavailable, noWallpaperImages, selectImage, invalidFolder, cancelled
     var errorDescription: String? { L10n.string("builtin.error.\(rawValue)") }
 }
 
@@ -96,6 +96,9 @@ final class BuiltinActions {
             let candidates = images.count > 1 ? images.filter { $0.standardizedFileURL != current } : images
             guard let image = candidates.randomElement() else { throw BuiltinActionError.noWallpaperImages }
             try Self.setWallpaper(image)
+        case .finderOpenFolder:
+            guard let url = Self.validatedFolderURL(action.folderPath),
+                  NSWorkspace.shared.open(url) else { throw BuiltinActionError.invalidFolder }
         case .finderSelectionAsWallpaper:
             let path = try await ScriptActions.appleScriptString("""
             tell application "Finder"
@@ -128,6 +131,19 @@ final class BuiltinActions {
         case .finderICloud: return home.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
         default: return nil
         }
+    }
+
+    static func validatedFolderURL(_ path: String?) -> URL? {
+        guard let path = path?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !path.isEmpty,
+              (path as NSString).isAbsolutePath
+        else { return nil }
+        let url = URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
+              isDirectory.boolValue
+        else { return nil }
+        return url
     }
 
     static func finderChord(for command: BuiltinCommand) -> ShortcutChord? {

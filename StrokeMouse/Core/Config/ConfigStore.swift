@@ -671,7 +671,7 @@ final class ConfigStore {
              Constants.extendedActionsConfigVersion, Constants.maximizeWindowConfigVersion,
              Constants.selectionURLConfigVersion, Constants.edgeDrawingConfigVersion,
              Constants.windowLayoutConfigVersion, Constants.builtinActionsConfigVersion,
-             Constants.nativeWindowLayoutsConfigVersion:
+             Constants.nativeWindowLayoutsConfigVersion, Constants.magicMouseConfigVersion:
             do {
                 let file = try decoder.decode(GestureConfigFile.self, from: data)
                 let compatibility = try decoder.decode(

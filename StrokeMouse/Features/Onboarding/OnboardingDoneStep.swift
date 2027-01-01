@@ -2,6 +2,7 @@ import SwiftUI
 
 struct OnboardingDoneStep: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let trusted = appState.permissionManager.isAccessibilityTrusted
@@ -10,7 +11,11 @@ struct OnboardingDoneStep: View {
             Image(systemName: trusted ? "party.popper.fill" : "exclamationmark.triangle.fill")
                 .font(.system(size: 44))
                 .foregroundStyle(trusted ? Color.accentColor : Color.orange)
-                .symbolEffect(.pulse, options: .repeating.speed(0.4), isActive: !trusted)
+                .symbolEffect(
+                    .pulse,
+                    options: .repeating.speed(0.4),
+                    isActive: !trusted && !reduceMotion
+                )
 
             VStack(spacing: 8) {
                 Text(L10n.string(

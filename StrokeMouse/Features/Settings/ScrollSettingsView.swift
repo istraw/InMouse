@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ScrollSettingsView: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @AppStorage(PreferenceKey.scrollEnhancementEnabled) private var enabled = true
     @AppStorage(PreferenceKey.scrollReverseMouseVertical) private var reverseMouseVertical = false
@@ -49,17 +50,31 @@ struct ScrollSettingsView: View {
                     }
                 if enabled {
                     LabeledContent(L10n.string("scroll.status")) {
-                        Text(L10n.string(appState.scrollEngine.status.messageKey))
-                            .foregroundStyle(.secondary)
+                        Label(
+                            L10n.string(appState.scrollEngine.status.messageKey),
+                            systemImage: scrollStatusSymbol
+                        )
+                            .foregroundStyle(scrollStatusColor)
                             .multilineTextAlignment(.trailing)
                     }
+                } else {
+                    capabilityPreviewRow(
+                        systemImage: "arrow.up.arrow.down",
+                        titleKey: "scroll.section.reverse"
+                    )
+                    capabilityPreviewRow(
+                        systemImage: "scribble",
+                        titleKey: "scroll.section.smooth"
+                    )
+                    capabilityPreviewRow(
+                        systemImage: "app.badge",
+                        titleKey: "scroll.section.excluded"
+                    )
                 }
             } header: {
                 Text(L10n.string("scroll.section.main"))
             } footer: {
-                if enabled {
-                    Text(L10n.string("scroll.main.footer"))
-                }
+                Text(L10n.string("scroll.main.footer"))
             }
 
             if enabled {
@@ -162,7 +177,10 @@ struct ScrollSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .animation(.easeInOut(duration: 0.2), value: enabled)
+        .animation(
+            reduceMotion ? nil : .easeInOut(duration: 0.2),
+            value: enabled
+        )
         .padding()
         .id("scroll-settings-\(epoch)")
         .sheet(isPresented: $showPicker) {
@@ -175,6 +193,39 @@ struct ScrollSettingsView: View {
                 onCancel: { showPicker = false }
             )
         }
+    }
+
+    private var scrollStatusColor: Color {
+        switch appState.scrollEngine.status {
+        case .listening:
+            return .green
+        case .failed:
+            return .orange
+        case .paused, .notNeeded:
+            return .secondary
+        }
+    }
+
+    private var scrollStatusSymbol: String {
+        switch appState.scrollEngine.status {
+        case .listening:
+            return "checkmark.circle.fill"
+        case .failed:
+            return "exclamationmark.triangle.fill"
+        case .paused:
+            return "pause.circle"
+        case .notNeeded:
+            return "info.circle"
+        }
+    }
+
+    private func capabilityPreviewRow(
+        systemImage: String,
+        titleKey: String
+    ) -> some View {
+        Label(L10n.string(titleKey), systemImage: systemImage)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var stepBinding: Binding<Double> {

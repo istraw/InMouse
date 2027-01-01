@@ -13,7 +13,8 @@ final class BuiltinActionsTests: XCTestCase {
         let profiles = BuiltinCommand.allCases.map { command in
             GestureProfile(name: command.rawValue, pattern: .freePath(PathTemplates.up),
                 action: BuiltinAction(command: command,
-                    wallpaperDirectory: command == .randomWallpaper ? "/tmp/Wallpapers" : nil).gestureAction)
+                    wallpaperDirectory: command == .randomWallpaper ? "/tmp/Wallpapers" : nil,
+                    folderPath: command == .finderOpenFolder ? "/tmp/Projects" : nil).gestureAction)
         }
         let url = directory.appendingPathComponent("gestures.json")
         let store = ConfigStore(configURL: url)
@@ -93,15 +94,67 @@ final class BuiltinActionsTests: XCTestCase {
         XCTAssertEqual(try BuiltinActions.wallpaperImages(in: directory).map(\.lastPathComponent), ["wallpaper.png"])
     }
 
+    func testFinderFolderActionAcceptsOnlyExistingAbsoluteDirectories() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("file.txt")
+        try Data("test".utf8).write(to: file)
+
+        XCTAssertEqual(
+            BuiltinActions.validatedFolderURL(" \(directory.path) ")?.path,
+            directory.standardizedFileURL.path
+        )
+        XCTAssertNil(BuiltinActions.validatedFolderURL(nil))
+        XCTAssertNil(BuiltinActions.validatedFolderURL(""))
+        XCTAssertNil(BuiltinActions.validatedFolderURL("relative/folder"))
+        XCTAssertNil(BuiltinActions.validatedFolderURL(file.path))
+        XCTAssertNil(BuiltinActions.validatedFolderURL(directory.appendingPathComponent("missing").path))
+    }
+
+    func testBuiltinActionDecodesBeforeFolderPathWasAdded() throws {
+        let data = Data(#"{"command":"finderNewWindow"}"#.utf8)
+        let action = try JSONDecoder().decode(BuiltinAction.self, from: data)
+        XCTAssertEqual(action, BuiltinAction(command: .finderNewWindow))
+        XCTAssertNil(action.folderPath)
+    }
+
     func testEveryCommandHasAnExecutionRouteAndLocalizedTitle() {
         for command in BuiltinCommand.allCases {
             let hasRoute = command.legacySystemCommand != nil || command.browserChord != nil
                 || BuiltinActions.script(for: command) != nil || BuiltinActions.finderChord(for: command) != nil
                 || BuiltinActions.finderURL(for: command) != nil
-                || [.showDesktop, .toggleDock, .stayAwake, .allowSleep, .randomWallpaper, .finderSelectionAsWallpaper].contains(command)
+                || [.showDesktop, .toggleDock, .stayAwake, .allowSleep, .randomWallpaper,
+                    .finderOpenFolder, .finderSelectionAsWallpaper].contains(command)
             XCTAssertTrue(hasRoute, command.rawValue)
             XCTAssertNotEqual(L10n.string(command.displayKey), command.displayKey)
         }
+    }
+
+    func testBuiltinCategoriesCoverEveryCommandWithShortLocalizedMenus() {
+        var assigned: [BuiltinCommand: BuiltinCommandCategory] = [:]
+        for group in BuiltinActionGroup.allCases {
+            XCTAssertGreaterThan(group.categories.count, 1, group.rawValue)
+            XCTAssertTrue(group.categories.allSatisfy { $0.group == group }, group.rawValue)
+            let categorized = group.categories.flatMap(\.commands)
+            XCTAssertEqual(Set(categorized), Set(group.commands), group.rawValue)
+            XCTAssertEqual(categorized.count, group.commands.count, group.rawValue)
+            for category in group.categories {
+                XCTAssertFalse(category.commands.isEmpty, category.rawValue)
+                XCTAssertLessThanOrEqual(category.commands.count, 6, category.rawValue)
+                XCTAssertNotEqual(L10n.string(category.displayKey), category.displayKey, category.rawValue)
+                for command in category.commands {
+                    XCTAssertEqual(command.category, category, command.rawValue)
+                    XCTAssertNil(assigned[command], command.rawValue)
+                    assigned[command] = category
+                }
+            }
+        }
+        XCTAssertEqual(assigned.count, BuiltinCommand.allCases.count)
+        XCTAssertEqual(
+            Set(BuiltinCommandCategory.allCases),
+            Set(BuiltinActionGroup.allCases.flatMap(\.categories))
+        )
     }
 
     func testRenderActionCategories() throws {

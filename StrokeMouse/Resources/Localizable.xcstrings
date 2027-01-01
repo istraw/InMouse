@@ -5519,6 +5519,94 @@
         "fr": {"stringUnit": {"state": "translated", "value": "Le meilleur résultat doit toujours atteindre le seuil de correspondance ; son exécution peut lancer une autre action associée à un tracé similaire."}}
       }
     },
+    "general.trackpadDrawDwell": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Run Trackpad Draw on pointer pause"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "触控板绘制停顿后自动执行"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "觸控式軌跡板繪製停頓後自動執行"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "포인터가 멈추면 트랙패드 그리기 실행"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ポインタが止まったらトラックパッド描画を実行"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Выполнять жест на трекпаде при остановке указателя"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Exécuter le dessin trackpad à l’arrêt du pointeur"}}
+      }
+    },
+    "general.trackpadDrawDwellDuration": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Pause duration"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "停顿时长"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "停頓時間"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "멈춤 시간"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "停止時間"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Длительность паузы"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Durée de la pause"}}
+      }
+    },
+    "general.trackpadDrawDwellHint": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Once the minimum stroke distance is reached, pausing the pointer or releasing the modifier finishes the drawing. Each hold runs at most one action."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "达到最小滑动距离后，指针停顿或松开修饰键即可完成绘制，每次按住最多执行一次。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "達到最小滑動距離後，指標停頓或放開修飾鍵即可完成繪製，每次按住最多執行一次。"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "최소 스트로크 거리에 도달한 후 포인터를 멈추거나 보조 키를 놓으면 그리기가 끝납니다. 키를 한 번 누르고 있는 동안 동작은 최대 한 번 실행됩니다."}},
+        "ja": {"stringUnit": {"state": "translated", "value": "最小ストローク距離に達した後、ポインタを止めるか修飾キーを放すと描画が完了します。キーを押している間、アクションは最大 1 回実行されます。"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "После достижения минимальной длины траектории остановите указатель или отпустите клавишу-модификатор, чтобы завершить рисунок. За одно удержание выполняется не более одного действия."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Une fois la distance minimale de tracé atteinte, immobilisez le pointeur ou relâchez la touche de modification pour terminer le tracé. Une seule action peut être exécutée par pression."}}
+      }
+    },
+    "general.returnPointer": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Return pointer to start position after gesture"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "手势完成后将指针移回起点"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "手勢完成後將指標移回起點"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "제스처 후 포인터를 시작 위치로 되돌리기"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ジェスチャの後にポインタを開始位置に戻す"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Возвращать указатель в начальную точку после жеста"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ramener le pointeur au point de départ après le geste"}}
+      }
+    },
+    "general.pointerReturnTiming": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "When to return the pointer"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "指针归位时机"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "指標歸位時機"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "포인터 복귀 시점"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ポインタを戻すタイミング"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Когда возвращать указатель"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Retour du pointeur"}}
+      }
+    },
+    "general.pointerReturnTiming.beforeAction": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Before the action runs"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "动作执行前"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "執行動作前"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "동작 실행 전"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "アクションの実行前"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Перед выполнением действия"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Avant l’exécution de l’action"}}
+      }
+    },
+    "general.pointerReturnTiming.afterAction": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "After the action succeeds"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "动作执行成功后"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "成功執行動作後"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "동작이 성공한 후"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "アクションの成功後"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "После успешного выполнения действия"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Après la réussite de l’action"}}
+      }
+    },
+    "general.returnPointerHint": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Only applies to recognized mouse and trackpad drawings. Moving the pointer after release cancels the return."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "仅在鼠标绘制或触控板绘制匹配成功时生效，松手后移动指针会取消本次归位。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "僅在滑鼠繪製或觸控板繪製比對成功時生效，放開後移動指標會取消本次歸位。"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "마우스나 트랙패드로 그린 제스처가 인식된 경우에만 적용됩니다. 버튼이나 키를 놓은 뒤 포인터를 움직이면 복귀가 취소됩니다."}},
+        "ja": {"stringUnit": {"state": "translated", "value": "マウスまたはトラックパッドで描いたジェスチャが認識された場合にのみ適用されます。ボタンやキーを離した後にポインタを動かすと、開始位置には戻りません。"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Только для распознанных жестов, нарисованных мышью или на трекпаде. Если сдвинуть указатель после отпускания кнопки или клавиши, он не вернётся в начальную точку."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Uniquement pour les gestes reconnus tracés à la souris ou au trackpad. Déplacer le pointeur après avoir relâché le bouton ou la touche annule le retour."}}
+      }
+    },
     "general.matchThreshold": {
       "localizations": {
         "en": {
@@ -7357,6 +7445,17 @@
             "value": "État du moteur"
           }
         }
+      }
+    },
+    "permissions.experimental": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Experimental"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "实验性功能"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "實驗性功能"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "실험적 기능"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "実験的な機能"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Экспериментальные функции"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Fonctionnalités expérimentales"}}
       }
     },
     "permissions.listening": {
@@ -16239,6 +16338,17 @@
         }
       }
     },
+    "gestures.clearFilters": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Clear Search & Filters"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "清除搜索与筛选"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "清除搜尋與篩選"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "검색 및 필터 지우기"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "検索とフィルターをクリア"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Очистить поиск и фильтры"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Effacer la recherche et les filtres"}}
+      }
+    },
     "gestures.col.enabled": {
       "localizations": {
         "en": {
@@ -19505,6 +19615,17 @@
         }
       }
     },
+    "gestures.emptyAddAction": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Add Mouse Draw Gesture"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "新建鼠标绘制手势"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "新增滑鼠繪製手勢"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "마우스 그리기 제스처 추가"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "マウス描画ジェスチャを追加"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Добавить жест рисования мышью"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ajouter un geste de dessin souris"}}
+      }
+    },
     "gestures.emptyAppSubtitle": {
       "localizations": {
         "en": {
@@ -20890,43 +21011,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Experimental: uses a private system framework and cannot suppress macOS gestures. System actions may happen at the same time."
+            "value": "Trackpad and Magic Mouse touch gestures are experimental. They use a private system framework and cannot suppress native macOS gestures, so system actions may also run."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "实验性功能：使用系统私有框架，且无法拦截 macOS 原生手势；系统动作可能同时发生。"
+            "value": "触控板和 Magic Mouse 的触控手势为实验性功能，使用系统私有框架，无法拦截 macOS 原生手势，系统动作可能同时发生。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "實驗性功能：使用系統私有框架，且無法攔截 macOS 原生手勢；系統動作可能同時發生。"
+            "value": "觸控式軌跡板和 Magic Mouse 的觸控手勢為實驗性功能，使用系統私有框架，無法攔截 macOS 原生手勢，系統動作可能同時發生。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "실험적 기능이며, 비공개 시스템 프레임워크를 사용하고 macOS 제스처를 억제할 수 없어 시스템 동작이 동시에 일어날 수 있습니다."
+            "value": "트랙패드와 Magic Mouse의 터치 제스처는 비공개 시스템 프레임워크를 사용하는 실험적 기능입니다. macOS 기본 제스처를 차단할 수 없어 시스템 동작이 함께 실행될 수 있습니다."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "実験的機能: システムの非公開フレームワークを使用し、macOS標準のジェスチャを抑制できません。システムの動作が同時に発生することがあります。"
+            "value": "トラックパッドと Magic Mouse のタッチジェスチャは、システムの非公開フレームワークを使用する実験的機能です。macOS 標準のジェスチャを抑制できないため、システムの動作が同時に発生することがあります。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Экспериментально: используется закрытый системный фреймворк, системные жесты macOS подавить нельзя; системные действия могут выполняться одновременно."
+            "value": "Сенсорные жесты трекпада и Magic Mouse — экспериментальная функция на основе закрытого системного фреймворка. Она не блокирует жесты macOS, поэтому системные действия могут выполняться одновременно."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Expérimental : utilise un framework système privé et ne peut pas intercepter les gestes macOS. Les actions système peuvent se produire en même temps."
+            "value": "Les gestes tactiles du trackpad et de la Magic Mouse sont expérimentaux. Ils utilisent un framework système privé et ne bloquent pas les gestes de macOS. Les actions système peuvent donc se déclencher en même temps."
           }
         }
       }
@@ -20982,43 +21103,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn multi-finger touch recognition on or off without deleting profiles."
+            "value": "Turn touch gestures on or off for the trackpad and Magic Mouse without deleting any profiles."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启或关闭多指触控识别，不会删除手势配置。"
+            "value": "开启或关闭触控板和 Magic Mouse 的触控手势，不会删除手势配置。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "開啟或關閉多指觸控識別，不會刪除手勢配置。"
+            "value": "開啟或關閉觸控式軌跡板和 Magic Mouse 的觸控手勢，不會刪除手勢設定。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "구성을 삭제하지 않고 여러 손가락 터치 인식을 켜거나 끕니다."
+            "value": "설정한 제스처를 삭제하지 않고 트랙패드와 Magic Mouse의 터치 제스처를 켜거나 끕니다."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プロファイルを削除せずに、多指タッチ認識のオン/オフを切り替えます。"
+            "value": "プロファイルを削除せずに、トラックパッドと Magic Mouse のタッチジェスチャのオン／オフを切り替えます。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включает или выключает распознавание сенсорных жестов, не удаляя профили."
+            "value": "Включает или выключает сенсорные жесты трекпада и Magic Mouse, не удаляя профили."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez ou désactivez la reconnaissance multi-doigts sans supprimer les profils."
+            "value": "Activez ou désactivez les gestes tactiles du trackpad et de la Magic Mouse sans supprimer les profils."
           }
         }
       }
@@ -21074,43 +21195,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touch gestures use Apple's private MultitouchSupport framework. They may stop working after a macOS update and cannot prevent built-in system gestures from also running. If this channel fails, mouse gestures remain available."
+            "value": "Touch gestures on the trackpad and Magic Mouse use Apple’s private MultitouchSupport framework. They may stop working after a macOS update and cannot prevent built-in system gestures from also running. If this channel fails, mouse drawing, button mappings and combinations remain available."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "触控手势使用 Apple 私有的 MultitouchSupport 框架，可能在 macOS 更新后失效，也无法阻止系统自带手势同时运行；即使该通道失败，鼠标手势仍会继续可用。"
+            "value": "触控板和 Magic Mouse 的触控手势使用 Apple 私有的 MultitouchSupport 框架，可能在 macOS 更新后失效，也无法阻止系统自带手势同时运行，通道故障不影响鼠标绘制、鼠标按键和鼠标组合。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "觸控手勢使用 Apple 私有的 MultitouchSupport 框架，可能在 macOS 更新後失效，也無法阻止系統自帶手勢同時執行；即使該通道失敗，滑鼠手勢仍會繼續可用。"
+            "value": "觸控式軌跡板和 Magic Mouse 的觸控手勢使用 Apple 私有的 MultitouchSupport 框架，可能在 macOS 更新後失效，也無法阻止系統內建手勢同時執行，通道故障不影響滑鼠繪製、滑鼠按鍵和滑鼠組合。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "터치 제스처는 Apple의 비공개 MultitouchSupport 프레임워크를 사용하며, macOS 업데이트 후 작동이 중단될 수 있고 내장 시스템 제스처가 함께 실행되는 것을 막을 수 없습니다. 이 채널이 실패해도 마우스 제스처는 계속 사용할 수 있습니다."
+            "value": "트랙패드와 Magic Mouse의 터치 제스처는 Apple의 비공개 MultitouchSupport 프레임워크를 사용하며, macOS 업데이트 후 작동이 중단될 수 있고 기본 시스템 제스처가 함께 실행되는 것을 막을 수 없습니다. 이 채널에 문제가 생겨도 마우스 그리기, 버튼 매핑과 마우스 조합은 계속 사용할 수 있습니다."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "タッチジェスチャはAppleの非公開MultitouchSupportフレームワークを使用します。macOSのアップデート後に動作しなくなることがあり、システムの標準ジェスチャの同時実行も防げません。このチャネルが失敗しても、マウスジェスチャは引き続き利用できます。"
+            "value": "トラックパッドと Magic Mouse のタッチジェスチャは Apple の非公開 MultitouchSupport フレームワークを使用します。macOS のアップデート後に動作しなくなることがあり、システムの標準ジェスチャの同時実行も防げません。このチャネルに問題が発生しても、マウス描画、ボタンの割り当て、マウスの組み合わせは引き続き利用できます。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сенсорные жесты используют закрытый фреймворк Apple MultitouchSupport. Они могут перестать работать после обновления macOS и не могут помешать одновременному выполнению встроенных системных жестов. Если этот канал откажет, рисование мышью останется доступным."
+            "value": "Сенсорные жесты трекпада и Magic Mouse используют закрытый фреймворк Apple MultitouchSupport. Они могут перестать работать после обновления macOS и не блокируют одновременное выполнение системных жестов. При отказе этого канала рисование мышью, привязки кнопок и комбинации мыши останутся доступны."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les gestes tactiles utilisent le framework privé MultitouchSupport d’Apple. Ils peuvent cesser de fonctionner après une mise à jour de macOS et ne peuvent pas empêcher les gestes système de s’exécuter aussi. Si ce canal échoue, les gestes de la souris restent disponibles."
+            "value": "Les gestes tactiles du trackpad et de la Magic Mouse utilisent le framework privé MultitouchSupport d’Apple. Ils peuvent cesser de fonctionner après une mise à jour de macOS et ne bloquent pas les gestes système simultanés. En cas de panne de ce canal, le dessin à la souris, les affectations de boutons et les combinaisons de souris restent disponibles."
           }
         }
       }
@@ -23128,7 +23249,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нажатия трекпада"
+            "value": "Нажатия на сенсорных устройствах"
           }
         },
         "fr": {
@@ -23512,43 +23633,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No trackpad device"
+            "value": "No multi-touch device found"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未找到触控板设备"
+            "value": "未找到多点触控设备"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "未找到觸控式軌跡板裝置"
+            "value": "找不到多點觸控裝置"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "트랙패드 기기 없음"
+            "value": "멀티터치 기기를 찾을 수 없음"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トラックパッドデバイスがありません"
+            "value": "マルチタッチデバイスが見つかりません"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нет устройства трекпада"
+            "value": "Устройство Multi-Touch не найдено"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun trackpad détecté"
+            "value": "Aucun appareil Multi-Touch détecté"
           }
         }
       }
@@ -23558,43 +23679,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Invalid trackpad dimensions"
+            "value": "Invalid touch surface dimensions"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "触控板尺寸异常"
+            "value": "触控表面尺寸异常"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "觸控式軌跡板尺寸異常"
+            "value": "觸控表面尺寸異常"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "트랙패드 크기가 올바르지 않음"
+            "value": "터치 표면의 크기가 올바르지 않음"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トラックパッドのサイズが無効です"
+            "value": "タッチ面のサイズが無効です"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Недопустимые размеры трекпада"
+            "value": "Недопустимые размеры сенсорной поверхности"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dimensions du trackpad non valides"
+            "value": "Dimensions de la surface tactile non valides"
           }
         }
       }
@@ -23650,7 +23771,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trackpad channel failed to start"
+            "value": "Touch gesture channel failed to start"
           }
         },
         "zh-Hans": {
@@ -23668,25 +23789,25 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "트랙패드 채널을 시작하지 못함"
+            "value": "터치 제스처 채널을 시작하지 못함"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トラックパッドチャネルを開始できませんでした"
+            "value": "タッチジェスチャのチャネルを開始できませんでした"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось запустить канал трекпада"
+            "value": "Не удалось запустить канал сенсорных жестов"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Échec du démarrage du canal trackpad"
+            "value": "Échec du démarrage du canal tactile"
           }
         }
       }
@@ -23696,43 +23817,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trackpad click listener failed"
+            "value": "Touch click listener failed"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "触控板点按监听失败"
+            "value": "触控点按监听失败"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "觸控式軌跡板按壓監聽失敗"
+            "value": "觸控按壓監聽失敗"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "트랙패드 클릭 수신 실패"
+            "value": "터치 클릭 수신 실패"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トラックパッドクリックの監視に失敗しました"
+            "value": "タッチクリックの監視に失敗しました"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось отслеживать нажатия трекпада"
+            "value": "Не удалось отслеживать нажатия на сенсорных устройствах"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Échec de l’écoute des clics du trackpad"
+            "value": "Échec de l’écoute des clics tactiles"
           }
         }
       }
@@ -24248,43 +24369,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the physical trackpad to test multi-finger recognition."
+            "value": "Use a trackpad or Magic Mouse to test multi-finger recognition."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用真实触控板测试多指识别。"
+            "value": "使用触控板或 Magic Mouse 测试多指识别。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用真實觸控式軌跡板測試多指識別。"
+            "value": "使用觸控式軌跡板或 Magic Mouse 測試多指辨識。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "실제 트랙패드로 여러 손가락 인식을 테스트하세요."
+            "value": "트랙패드나 Magic Mouse로 여러 손가락 인식을 테스트하세요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "実際のトラックパッドで多指認識をテストします。"
+            "value": "トラックパッドまたは Magic Mouse で多指認識をテストします。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Используйте физический трекпад, чтобы проверить распознавание нескольких пальцев."
+            "value": "Используйте трекпад или Magic Mouse для проверки распознавания жестов несколькими пальцами."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisez le trackpad physique pour tester la reconnaissance multi-doigts."
+            "value": "Utilisez un trackpad ou une Magic Mouse pour tester la reconnaissance multi-doigts."
           }
         }
       }
@@ -24432,43 +24553,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trackpad Diagnostics"
+            "value": "Touch Gesture Diagnostics"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "触控板诊断"
+            "value": "触控手势诊断"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "觸控式軌跡板診斷"
+            "value": "觸控手勢診斷"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "트랙패드 진단"
+            "value": "터치 제스처 진단"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トラックパッド診断"
+            "value": "タッチジェスチャの診断"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Диагностика трекпада"
+            "value": "Диагностика сенсорных жестов"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diagnostic du trackpad"
+            "value": "Diagnostic des gestes tactiles"
           }
         }
       }
@@ -24524,43 +24645,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touch the trackpad to inspect recognition."
+            "value": "Touch the trackpad or Magic Mouse to see recognition results."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "触摸触控板以查看识别结果。"
+            "value": "触摸触控板或 Magic Mouse 以查看识别结果。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "觸控觸控式軌跡板以檢視識別結果。"
+            "value": "觸碰觸控式軌跡板或 Magic Mouse 以檢視辨識結果。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "트랙패드를 터치하여 인식을 확인하세요."
+            "value": "트랙패드나 Magic Mouse를 터치하여 인식 결과를 확인하세요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トラックパッドに触れて認識結果を確認します。"
+            "value": "トラックパッドまたは Magic Mouse に触れて認識結果を確認します。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коснитесь трекпада, чтобы проверить распознавание."
+            "value": "Коснитесь трекпада или Magic Mouse, чтобы увидеть результат распознавания."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez le trackpad pour examiner la reconnaissance."
+            "value": "Touchez le trackpad ou la Magic Mouse pour voir le résultat de la reconnaissance."
           }
         }
       }
@@ -25260,43 +25381,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rejected: the trackpad was pressed during the gesture"
+            "value": "Rejected because of a physical click during the gesture"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "拒绝：手势过程中按下了触控板"
+            "value": "拒绝识别，手势过程中发生了物理点按"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "拒絕：手勢過程中按下了觸控式軌跡板"
+            "value": "拒絕辨識，手勢過程中發生了實體按壓"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "거부: 제스처 중에 트랙패드를 누름"
+            "value": "거부됨, 제스처 중에 물리적 클릭이 발생했습니다"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "拒否: ジェスチャ中にトラックパッドが押されました"
+            "value": "ジェスチャ中に物理的なクリックがあったため、認識されませんでした"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отклонено: во время жеста трекпад был нажат"
+            "value": "Жест отклонён из-за физического нажатия во время выполнения"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rejeté : le trackpad a été enfoncé pendant le geste"
+            "value": "Geste rejeté en raison d’un clic physique pendant le geste"
           }
         }
       }
@@ -26410,43 +26531,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trackpad diagnostics temporarily starts the experimental private MultitouchSupport channel. This does not record permanent consent, enable profiles, or execute actions."
+            "value": "Diagnostics for the trackpad and Magic Mouse temporarily start the experimental channel that uses Apple’s private MultitouchSupport framework. This does not record permanent consent, enable profiles, or execute actions."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "触控板诊断会临时启动实验性的私有 MultitouchSupport 通道，但不会记录永久同意、启用配置或执行动作。"
+            "value": "触控板和 Magic Mouse 的手势诊断会临时启动实验性的私有 MultitouchSupport 通道，不会记录永久同意、启用配置或执行动作。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "觸控式軌跡板診斷會臨時啟動實驗性的私有 MultitouchSupport 通道，但不會記錄永久同意、啟用配置或執行動作。"
+            "value": "觸控式軌跡板和 Magic Mouse 的手勢診斷會暫時啟動實驗性的私有 MultitouchSupport 通道，不會記錄永久同意、啟用設定或執行動作。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "트랙패드 진단은 실험적인 비공개 MultitouchSupport 채널을 일시적으로 시작하며, 영구 동의를 기록하거나 구성을 활성화하거나 동작을 실행하지 않습니다."
+            "value": "트랙패드와 Magic Mouse 진단은 실험적인 비공개 MultitouchSupport 채널을 일시적으로 시작하며, 영구 동의를 기록하거나 구성을 활성화하거나 동작을 실행하지 않습니다."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トラックパッド診断は、実験的な非公開MultitouchSupportチャネルを一時的に開始します。永続的な同意の記録、プロファイルの有効化、アクションの実行は行いません。"
+            "value": "トラックパッドと Magic Mouse の診断では、実験的な非公開 MultitouchSupport チャネルを一時的に開始します。永続的な同意の記録、プロファイルの有効化、アクションの実行は行いません。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Диагностика трекпада временно запускает экспериментальный непубличный канал MultitouchSupport. Постоянное согласие не записывается, профили не включаются и действия не выполняются."
+            "value": "Диагностика трекпада и Magic Mouse временно запускает экспериментальный канал на основе закрытого фреймворка MultitouchSupport. Постоянное согласие не записывается, профили не включаются и действия не выполняются."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le diagnostic du trackpad démarre temporairement le canal expérimental privé MultitouchSupport. Cela n’enregistre pas de consentement permanent, n’active pas de profils et n’exécute pas d’actions."
+            "value": "Le diagnostic du trackpad et de la Magic Mouse démarre temporairement le canal expérimental privé MultitouchSupport. Cela n’enregistre pas de consentement permanent, n’active pas de profils et n’exécute pas d’actions."
           }
         }
       }
@@ -26681,53 +26802,283 @@
         }
       }
     },
-    "general.showLiveMismatchFeedback": {
+    "general.hudColorMode": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Real-time Unrecognized Feedback"
+            "value": "Trail Color Mode"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "实时未识别反馈"
+            "value": "轨迹颜色模式"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "實時未識別反饋"
+            "value": "軌跡顏色模式"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "실시간 미인식 피드백"
+            "value": "궤적 색상 모드"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リアルタイムの未認識フィードバック"
+            "value": "軌跡の色のモード"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мгновенный отклик о нераспознавании"
+            "value": "Режим цвета следа"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retour en temps réel si non reconnu"
+            "value": "Mode de couleur du tracé"
           }
         }
       }
     },
-    "general.showLiveMismatchFeedbackHint": {
+    "general.hudColorMode.fixed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed Color"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定颜色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定顏色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고정 색상"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定色"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Постоянный цвет"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur fixe"
+          }
+        }
+      }
+    },
+    "general.hudColorMode.viability": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match Likelihood"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匹配可能性"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匹配可能性"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일치 가능성"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一致の見込み"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вероятность совпадения"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probabilité de correspondance"
+          }
+        }
+      }
+    },
+    "general.hudColorMode.liveMatch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Match Result"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时匹配结果"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時匹配結果"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 일치 결과"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアルタイムの一致結果"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущий результат распознавания"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultat en temps réel"
+          }
+        }
+      }
+    },
+    "general.hudColorMode.fixedHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always use the selected line color, whether or not the stroke matches a gesture."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无论是否匹配手势，轨迹始终使用设定的线条颜色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無論是否匹配手勢，軌跡始終使用設定的線條顏色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제스처 일치 여부와 관계없이 설정한 선 색상을 사용합니다."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジェスチャに一致するかどうかにかかわらず、常に設定した線の色を使います。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цвет линии остаётся выбранным независимо от того, распознан ли жест."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tracé garde la couleur de trait choisie, même si aucun geste n’est reconnu."
+          }
+        }
+      }
+    },
+    "general.hudColorMode.liveMatchHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The trail starts in the unrecognized color and uses the line color only while a gesture matches consistently. This works even when the live match hint is off."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起笔时使用未识别轨迹颜色，稳定匹配到手势时才使用线条颜色，关闭实时匹配提示后仍会变色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起筆時使用未識別軌跡顏色，穩定匹配到手勢時才使用線條顏色，關閉實時匹配提示後仍會變色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "처음에는 미인식 궤적 색상을 사용하고, 제스처가 안정적으로 일치하는 동안에만 선 색상으로 바뀝니다. 실시간 일치 힌트를 꺼도 색상은 바뀝니다."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描き始めは未認識の軌跡の色を使い、ジェスチャに安定して一致している間だけ線の色に変わります。リアルタイムの一致ヒントをオフにしても色は変わります。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала след имеет цвет нераспознанной траектории. Цвет линии используется только при устойчивом совпадении с жестом, даже если подсказка о совпадении отключена."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tracé prend la couleur du trait uniquement tant qu’un geste est reconnu de façon stable. Sinon, il garde la couleur du tracé non reconnu, même si l’indication en temps réel est désactivée."
+          }
+        }
+      }
+    },
+    "general.hudColorMode.viabilityHint": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -36111,6 +36462,696 @@
         }
       }
     },
+    "inputKind.magicMouseGesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse Gestures"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 手势"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 手勢"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 제스처"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse ジェスチャ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жесты Magic Mouse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestes Magic Mouse"
+          }
+        }
+      }
+    },
+    "gestures.inputFilter.magicMouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse Gestures"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 手势"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 手勢"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 제스처"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse ジェスチャ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жесты Magic Mouse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestes Magic Mouse"
+          }
+        }
+      }
+    },
+    "editor.input.magicMouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse Gestures"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 手势"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 手勢"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 제스처"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse ジェスチャ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жесты Magic Mouse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestes Magic Mouse"
+          }
+        }
+      }
+    },
+    "gestures.add.magicMouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse Gestures"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 手势"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 手勢"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse 제스처"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse ジェスチャ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жесты Magic Mouse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestes Magic Mouse"
+          }
+        }
+      }
+    },
+    "magicMouse.tipTap.left": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left TipTap"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左侧 TipTap"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左側 TipTap"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 TipTap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左側 TipTap"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap слева"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap à gauche"
+          }
+        }
+      }
+    },
+    "magicMouse.tipTap.right": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right TipTap"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右侧 TipTap"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右側 TipTap"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽 TipTap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右側 TipTap"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap справа"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap à droite"
+          }
+        }
+      }
+    },
+    "editor.magicMouse.category.tipTap": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TipTap"
+          }
+        }
+      }
+    },
+    "editor.magicMouse.side": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위치"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сторона"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Côté"
+          }
+        }
+      }
+    },
+    "editor.magicMouse.tipTapHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest one finger on the surface and tap once beside it with another finger; left or right is judged from the resting finger."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一指搭在表面上不动，另一指在其左侧或右侧轻点一下；左右以搭着的手指为准"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一指搭在表面上不動，另一指在其左側或右側輕點一下；左右以搭著的手指為準"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 손가락은 표면에 올려 둔 채 다른 손가락으로 그 왼쪽이나 오른쪽을 한 번 탭하세요. 좌우는 올려 둔 손가락을 기준으로 합니다."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1本の指を表面に置いたまま、別の指でその左側または右側を1回タップします。左右は置いている指が基準です。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Держите один палец на поверхности и коснитесь другим пальцем слева или справа от него; сторона определяется по неподвижному пальцу."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardez un doigt posé sur la surface et touchez une fois à côté avec un autre doigt ; gauche ou droite se juge par rapport au doigt posé."
+          }
+        }
+      }
+    },
+    "editor.magicMouse.clickHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressing the mouse while this many fingers touch its surface (resting fingers included) runs the gesture instead of a normal click."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表面上恰有这么多手指时按下鼠标（搭着的手指也计入）会执行此手势，不再产生普通点击"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表面上恰有這麼多手指時按下滑鼠（搭著的手指也計入）會執行此手勢，不再產生一般的按一下"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표면에 이 개수의 손가락이 닿은 상태에서 마우스를 누르면(올려 둔 손가락 포함) 일반 클릭 대신 이 제스처가 실행됩니다."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表面にこの本数の指が触れた状態でマウスを押すと（置いたままの指も含む）、通常のクリックの代わりにこのジェスチャが実行されます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажатие на мышь, когда на поверхности столько пальцев (включая лежащие), выполняет жест вместо обычного щелчка."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuyer sur la souris avec ce nombre de doigts sur la surface (doigts posés inclus) exécute le geste au lieu d’un clic normal."
+          }
+        }
+      }
+    },
+    "editor.magicMouse.conflict.swipe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflicts with the macOS “Swipe between full-screen apps” and “Swipe between pages” mouse gestures; turn them off in System Settings › Mouse."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与系统“在全屏幕 App 之间轻扫”和“在页面之间轻扫”冲突，需在 系统设置 › 鼠标 中关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與系統“在全螢幕 App 之間輕掃”和“在頁面之間輕掃”衝突，需在 系統設定 › 滑鼠 中關閉"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS의 “전체 화면 앱 간 살짝 쓸기” 및 “페이지 간 살짝 쓸기” 마우스 제스처와 충돌하므로 시스템 설정 › 마우스에서 꺼야 합니다."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS の「フルスクリーンアプリケーション間をスワイプ」および「ページ間をスワイプ」と競合するため、システム設定 › マウスでオフにしてください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфликтует с жестами мыши macOS «Смахивание между полноэкранными приложениями» и «Смахивание между страницами»; отключите их в Системных настройках › Мышь."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre en conflit avec les gestes souris macOS « Balayer entre les apps en plein écran » et « Balayer entre les pages » ; désactivez-les dans Réglages Système › Souris."
+          }
+        }
+      }
+    },
+    "editor.magicMouse.conflict.doubleTap": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflicts with the macOS “Mission Control” mouse gesture (double-tap with two fingers); turn it off in System Settings › Mouse."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与系统“调度中心”（双指轻点两下）冲突，需在 系统设置 › 鼠标 中关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與系統“Mission Control”（雙指輕點兩下）衝突，需在 系統設定 › 滑鼠 中關閉"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS의 “Mission Control”(두 손가락으로 두 번 탭) 마우스 제스처와 충돌하므로 시스템 설정 › 마우스에서 꺼야 합니다."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS の「Mission Control」（2本指でダブルタップ）と競合するため、システム設定 › マウスでオフにしてください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфликтует с жестом мыши macOS «Mission Control» (двойное касание двумя пальцами); отключите его в Системных настройках › Мышь."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre en conflit avec le geste souris macOS « Mission Control » (double toucher à deux doigts) ; désactivez-le dans Réglages Système › Souris."
+          }
+        }
+      }
+    },
+    "permissions.failure.multitouchWaiting": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for a multi-touch device to connect"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待多点触控设备连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待多點觸控裝置連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "멀티터치 기기 연결 대기 중"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マルチタッチデバイスの接続を待っています"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидание подключения устройства Multi-Touch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de la connexion d’un appareil Multi-Touch"
+          }
+        }
+      }
+    },
+    "permissions.failure.multitouchPartial": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some multi-touch devices are unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分多点触控设备不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分多點觸控裝置無法使用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부 멀티터치 기기를 사용할 수 없음"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部のマルチタッチデバイスを使用できません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Некоторые устройства Multi-Touch недоступны"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains appareils Multi-Touch sont indisponibles"
+          }
+        }
+      }
+    },
+    "permissions.failure.magicMouseSender": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot confirm the click came from Magic Mouse. Ordinary clicks pass through."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认 Magic Mouse 点按来源，普通点击放行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認 Magic Mouse 點按來源，將放行一般點按"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse에서 발생한 클릭인지 확인할 수 없어 일반 클릭은 그대로 전달됩니다."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse からのクリックか確認できないため、通常のクリックはそのまま通します。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить, что нажатие поступило от Magic Mouse. Обычные щелчки передаются без изменений."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de confirmer que le clic provient de la Magic Mouse. Les clics ordinaires sont transmis tels quels."
+          }
+        }
+      }
+    },
     "inputKind.touchGesture": {
       "localizations": {
         "en": {
@@ -43185,6 +44226,604 @@
         }
       }
     },
+    "builtin.category": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作分类"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作分類"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "분류"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カテゴリ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Категория"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catégorie"
+          }
+        }
+      }
+    },
+    "builtin.category.desktopSpaces": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows & Spaces"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口与空间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視窗與空間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 및 Space"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウと操作スペース"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Окна и пространства"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtres et espaces"
+          }
+        }
+      }
+    },
+    "builtin.category.desktopSurface": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop & Dock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桌面与程序坞"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桌面與 Dock"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데스크탑 및 Dock"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デスクトップとDock"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рабочий стол и Dock"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bureau et Dock"
+          }
+        }
+      }
+    },
+    "builtin.category.browserNavigation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page Navigation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "页面导航"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頁面導覽"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페이지 탐색"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページ移動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Навигация по странице"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigation dans la page"
+          }
+        }
+      }
+    },
+    "builtin.category.browserTabs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签页"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分頁"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "탭"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タブ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкладки"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglets"
+          }
+        }
+      }
+    },
+    "builtin.category.systemPower": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power & Lock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电源与锁定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電源與鎖定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전원 및 잠금"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電源とロック"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Питание и блокировка"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alimentation et verrouillage"
+          }
+        }
+      }
+    },
+    "builtin.category.systemSleep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep Control"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休眠控制"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休眠控制"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠자기 제어"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スリープ制御"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Управление сном"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestion de la veille"
+          }
+        }
+      }
+    },
+    "builtin.category.systemAppearance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance & Wallpaper"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外观与壁纸"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外觀與背景"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모양 및 배경화면"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外観と壁紙"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оформление и обои"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparence et fond d’écran"
+          }
+        }
+      }
+    },
+    "builtin.category.systemCleanup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleanup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정리"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリーンアップ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистка"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyage"
+          }
+        }
+      }
+    },
+    "builtin.category.finderItems": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows & Items"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口与项目"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視窗與項目"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 및 항목"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウと項目"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Окна и объекты"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtres et éléments"
+          }
+        }
+      }
+    },
+    "builtin.category.finderLocations": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Common Locations"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常用位置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常用位置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자주 쓰는 위치"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "よく使う場所"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Частые расположения"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emplacements courants"
+          }
+        }
+      }
+    },
+    "builtin.category.finderSharing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud & Sharing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端与共享"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲端與共享"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 및 공유"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドと共有"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Облако и общий доступ"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud et partage"
+          }
+        }
+      }
+    },
+    "builtin.category.finderPaths": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paths & Tools"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路径与工具"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路徑與工具"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "경로 및 도구"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスとツール"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пути и инструменты"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chemins et outils"
+          }
+        }
+      }
+    },
     "builtin.showDesktop": {
       "localizations": {
         "en": {
@@ -43963,6 +45602,144 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fond d’écran aléatoire"
+          }
+        }
+      }
+    },
+    "builtin.finderOpenFolder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Specified Folder…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开指定文件夹…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟指定檔案夾…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지정한 폴더 열기…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指定したフォルダを開く…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть указанную папку…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir un dossier spécifique…"
+          }
+        }
+      }
+    },
+    "builtin.chooseOpenFolder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Folder…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择文件夹…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇檔案夾…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폴더 선택…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを選択…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать папку…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un dossier…"
+          }
+        }
+      }
+    },
+    "builtin.openFolderHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each trigger opens the selected folder in Finder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次触发时会在访达中打开所选文件夹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次觸發時會在 Finder 中開啟所選檔案夾。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행할 때마다 선택한 폴더를 Finder에서 엽니다."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行するたびに、選択したフォルダをFinderで開きます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При каждом запуске выбранная папка открывается в Finder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque déclenchement ouvre le dossier sélectionné dans Finder."
           }
         }
       }
@@ -45209,6 +46986,52 @@
         }
       }
     },
+    "builtin.error.invalidFolder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose an existing folder that Finder can open."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择一个存在且可由访达打开的文件夹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請選擇存在且可由 Finder 開啟的檔案夾。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder에서 열 수 있는 기존 폴더를 선택하세요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finderで開ける既存のフォルダを選択してください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите существующую папку, которую можно открыть в Finder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un dossier existant que Finder peut ouvrir."
+          }
+        }
+      }
+    },
     "builtin.error.selectImage": {
       "localizations": {
         "en": {
@@ -46217,6 +48040,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sous macOS 15 ou ultérieur, la fenêtre active utilise la disposition système ; les autres sont ajustées selon les proportions de l’écran."
+          }
+        }
+      }
+    },
+    "window.sideBySideHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On macOS 15 or later, the system places the focused window beside another window. If unavailable, only the target window moves to the selected half. Restore affects only the target window."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 15 及以上的前台聚焦窗口优先与另一窗口左右平铺，无法平铺时仅将目标窗口移到所选半屏，恢复时只还原目标窗口。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 15 及以上的前景焦點視窗優先與另一個視窗左右並排，無法並排時僅將目標視窗移到所選的半邊螢幕，還原時只還原目標視窗。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 15 이상에서는 포커스된 전면 윈도우를 다른 윈도우와 나란히 배치합니다. 배치할 수 없는 경우 대상 윈도우만 화면의 선택한 쪽 절반으로 이동합니다. 복원은 대상 윈도우에만 적용됩니다."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 15以降では、最前面のウインドウと別のウインドウを左右に並べます。並べられない場合は、対象のウインドウのみを画面の指定した側の半分に移動します。復元は対象のウインドウにのみ適用されます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В macOS 15 и новее система размещает активное окно рядом с другим. Если это невозможно, только целевое окно займёт выбранную половину экрана. Восстановление затрагивает только целевое окно."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous macOS 15 ou ultérieur, le système place la fenêtre active à côté d’une autre. Si ce n’est pas possible, seule la fenêtre cible occupe la moitié choisie de l’écran. La restauration ne concerne que la fenêtre cible."
           }
         }
       }

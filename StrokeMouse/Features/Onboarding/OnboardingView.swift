@@ -11,6 +11,7 @@ enum OnboardingStep: Int, CaseIterable, Equatable {
 struct OnboardingView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var step: OnboardingStep = .welcome
     @State private var didAutoAdvanceFromPermission = false
@@ -29,7 +30,12 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.horizontal, 28)
             .padding(.vertical, 8)
-            .animation(.spring(response: 0.4, dampingFraction: 0.86), value: step)
+            .animation(
+                reduceMotion
+                    ? nil
+                    : .spring(response: 0.4, dampingFraction: 0.86),
+                value: step
+            )
 
             footer
                 .padding(.horizontal, 28)
@@ -54,10 +60,8 @@ struct OnboardingView: View {
                 didAutoAdvanceFromPermission = true
                 // Brief pause so the success badge is readable.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
-                    withAnimation {
-                        if step == .permission {
-                            step = .demo
-                        }
+                    if step == .permission {
+                        go(to: .demo)
                     }
                 }
             }
@@ -69,7 +73,8 @@ struct OnboardingView: View {
     }
 
     private var stepTransition: AnyTransition {
-        .asymmetric(
+        if reduceMotion { return .identity }
+        return .asymmetric(
             insertion: .move(edge: .trailing).combined(with: .opacity),
             removal: .move(edge: .leading).combined(with: .opacity)
         )
@@ -83,7 +88,12 @@ struct OnboardingView: View {
                 Capsule()
                     .fill(s.rawValue <= step.rawValue ? Color.accentColor : Color.primary.opacity(0.12))
                     .frame(width: s == step ? 22 : 8, height: 6)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: step)
+                    .animation(
+                        reduceMotion
+                            ? nil
+                            : .spring(response: 0.35, dampingFraction: 0.8),
+                        value: step
+                    )
             }
         }
         .accessibilityElement(children: .ignore)
@@ -96,9 +106,7 @@ struct OnboardingView: View {
         HStack(spacing: 12) {
             if step != .welcome {
                 Button(L10n.string("onboarding.back")) {
-                    withAnimation {
-                        step = OnboardingStep(rawValue: step.rawValue - 1) ?? .welcome
-                    }
+                    go(to: OnboardingStep(rawValue: step.rawValue - 1) ?? .welcome)
                 }
                 .keyboardShortcut(.cancelAction)
             } else {
@@ -119,7 +127,7 @@ struct OnboardingView: View {
         switch step {
         case .welcome:
             Button(L10n.string("onboarding.next")) {
-                withAnimation { step = .permission }
+                go(to: .permission)
             }
             .buttonStyle(.borderedProminent)
             .keyboardShortcut(.defaultAction)
@@ -127,7 +135,7 @@ struct OnboardingView: View {
         case .permission:
             if appState.permissionManager.isAccessibilityTrusted {
                 Button(L10n.string("onboarding.next")) {
-                    withAnimation { step = .demo }
+                    go(to: .demo)
                 }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
@@ -141,13 +149,13 @@ struct OnboardingView: View {
                 .keyboardShortcut(.defaultAction)
 
                 Button(L10n.string("onboarding.permission.skip")) {
-                    withAnimation { step = .demo }
+                    go(to: .demo)
                 }
             }
 
         case .demo:
             Button(L10n.string("onboarding.next")) {
-                withAnimation { step = .done }
+                go(to: .done)
             }
             .buttonStyle(.borderedProminent)
             .keyboardShortcut(.defaultAction)
@@ -164,6 +172,16 @@ struct OnboardingView: View {
     private func finish() {
         appState.completeOnboarding()
         dismiss()
+    }
+
+    private func go(to newStep: OnboardingStep) {
+        if reduceMotion {
+            step = newStep
+        } else {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) {
+                step = newStep
+            }
+        }
     }
 
     private static func clickSourceFrame() -> CGRect {

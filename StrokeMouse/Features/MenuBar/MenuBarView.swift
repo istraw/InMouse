@@ -63,7 +63,7 @@ struct MenuBarView: View {
 
         Divider()
 
-        Text(statusText)
+        Label(statusText, systemImage: statusSymbol)
             .foregroundStyle(.secondary)
 
         if !appState.permissionManager.isAccessibilityTrusted {
@@ -109,5 +109,16 @@ struct MenuBarView: View {
     private var statusText: String {
         let key = appState.gestureRuntime.statusMessageKey
         return L10n.string(key)
+    }
+
+    private var statusSymbol: String {
+        switch appState.gestureRuntime.statusMessageKey {
+        case "engine.listening":
+            return "waveform"
+        case "engine.needPermission", "engine.degraded", "engine.failed":
+            return "exclamationmark.triangle"
+        default:
+            return "pause.circle"
+        }
     }
 }

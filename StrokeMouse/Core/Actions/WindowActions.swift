@@ -73,6 +73,7 @@ struct WindowActions: GestureTargetActionPlatform {
         case .hide:
             try system.hideApplication(target)
         case .maximize:
+            try await focusWindow(target)
             try await system.maximizeWindow(target)
         case .center:
             try await system.centerWindow(target)
@@ -100,22 +101,7 @@ struct WindowActions: GestureTargetActionPlatform {
     ) async throws {
         if target.window != nil {
             try system.validateWindow(target)
-            if try system.isWindowFocused(target) {
-                if try !system.isApplicationActive(target) {
-                    guard system.activateApplication(target) else {
-                        throw GestureTargetError.activationFailed(target.processIdentifier)
-                    }
-                    try await waitUntilActive(target)
-                }
-            } else {
-                try system.setMainWindow(target)
-                try system.raiseWindow(target)
-                guard system.activateApplication(target) else {
-                    throw GestureTargetError.activationFailed(target.processIdentifier)
-                }
-                try await waitUntilActive(target)
-            }
-            try system.verifyFocusedWindow(target)
+            try await focusWindow(target)
         } else if try !system.isApplicationActive(target) {
             guard system.activateApplication(target) else {
                 throw GestureTargetError.activationFailed(target.processIdentifier)
@@ -129,6 +115,25 @@ struct WindowActions: GestureTargetActionPlatform {
             orderedChord: orderedChord,
             target: target
         )
+    }
+
+    private func focusWindow(_ target: GestureTargetContext) async throws {
+        if try system.isWindowFocused(target) {
+            if try !system.isApplicationActive(target) {
+                guard system.activateApplication(target) else {
+                    throw GestureTargetError.activationFailed(target.processIdentifier)
+                }
+                try await waitUntilActive(target)
+            }
+        } else {
+            try system.setMainWindow(target)
+            try system.raiseWindow(target)
+            guard system.activateApplication(target) else {
+                throw GestureTargetError.activationFailed(target.processIdentifier)
+            }
+            try await waitUntilActive(target)
+        }
+        try system.verifyFocusedWindow(target)
     }
 
     private func performWindowControlFallback(

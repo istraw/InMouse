@@ -8,6 +8,10 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
     var matchThreshold: Double
     /// Optional so backups written before this setting existed still decode.
     var ambiguityResolution: String?
+    var returnPointer: Bool?
+    var pointerReturnTiming: PointerReturnTiming?
+    var trackpadDrawDwellEnabled: Bool?
+    var trackpadDrawDwellMs: Double?
     var appearance: String
     var menuBarIconStyle: String
     var language: String
@@ -26,12 +30,18 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
     var showMatchToast: Bool
     var showMissToast: Bool
     var showLiveMismatchFeedback: Bool
+    /// Older backups only carry the opt-in flag.
+    var hudColorMode: HUDColorMode?
+    var resolvedHUDColorMode: HUDColorMode {
+        hudColorMode ?? HUDColorMode(legacyFeedback: showLiveMismatchFeedback)
+    }
     var hudMismatchLineColor: String
     /// Optional so backups written before this setting existed still decode.
     var showLiveMatchHint: Bool?
 
     static func capture(from defaults: UserDefaults) -> PortableSettingsV1 {
-        PortableSettingsV1(
+        let colorMode = HUDColorMode.load(from: defaults)
+        return PortableSettingsV1(
             minStrokeDistance: positiveDouble(
                 in: defaults,
                 key: PreferenceKey.minStrokeDistance,
@@ -45,6 +55,13 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
             ambiguityResolution: defaults.string(
                 forKey: PreferenceKey.ambiguityResolution
             ) ?? GestureAmbiguityResolution.reject.rawValue,
+            returnPointer: defaults.bool(forKey: PreferenceKey.returnPointer),
+            pointerReturnTiming: PointerReturnTiming.load(from: defaults),
+            trackpadDrawDwellEnabled: defaults.bool(forKey: PreferenceKey.trackpadDrawDwellEnabled),
+            trackpadDrawDwellMs: double(
+                in: defaults, key: PreferenceKey.trackpadDrawDwellMs,
+                fallback: Constants.defaultTrackpadDrawDwellMs
+            ),
             appearance: defaults.string(forKey: PreferenceKey.appearance)
                 ?? AppearanceMode.system.rawValue,
             menuBarIconStyle: defaults.string(
@@ -100,9 +117,8 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
                 key: PreferenceKey.showMissToast,
                 fallback: true
             ),
-            showLiveMismatchFeedback: defaults.bool(
-                forKey: PreferenceKey.showLiveMismatchFeedback
-            ),
+            showLiveMismatchFeedback: colorMode != .fixed,
+            hudColorMode: colorMode,
             hudMismatchLineColor: defaults.string(
                 forKey: PreferenceKey.hudMismatchLineColor
             ) ?? Constants.defaultHUDMismatchLineColorHex,
@@ -115,6 +131,9 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
     }
 
     func validate() throws {
+        if let trackpadDrawDwellMs, !Constants.trackpadDrawDwellRange.contains(trackpadDrawDwellMs) {
+            throw PortableSettingsValidationError.invalidTrackpadDrawDwellMs(trackpadDrawDwellMs)
+        }
         guard minStrokeDistance.isFinite,
               (20...120).contains(minStrokeDistance)
         else {
@@ -186,6 +205,11 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
                 ?? GestureAmbiguityResolution.reject.rawValue,
             forKey: PreferenceKey.ambiguityResolution
         )
+        defaults.set(returnPointer ?? false, forKey: PreferenceKey.returnPointer)
+        defaults.set((pointerReturnTiming ?? .beforeAction).rawValue, forKey: PreferenceKey.pointerReturnTiming)
+        defaults.set(trackpadDrawDwellEnabled ?? false, forKey: PreferenceKey.trackpadDrawDwellEnabled)
+        defaults.set(trackpadDrawDwellMs ?? Constants.defaultTrackpadDrawDwellMs,
+                     forKey: PreferenceKey.trackpadDrawDwellMs)
         defaults.set(appearance, forKey: PreferenceKey.appearance)
         defaults.set(menuBarIconStyle, forKey: PreferenceKey.menuBarIconStyle)
         defaults.set(language, forKey: PreferenceKey.language)
@@ -220,10 +244,7 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
         )
         defaults.set(showMatchToast, forKey: PreferenceKey.showMatchToast)
         defaults.set(showMissToast, forKey: PreferenceKey.showMissToast)
-        defaults.set(
-            showLiveMismatchFeedback,
-            forKey: PreferenceKey.showLiveMismatchFeedback
-        )
+        resolvedHUDColorMode.save(to: defaults)
         defaults.set(
             hudMismatchLineColor,
             forKey: PreferenceKey.hudMismatchLineColor
@@ -281,6 +302,7 @@ struct PortableSettingsV1: Codable, Equatable, Sendable {
 }
 
 enum PortableSettingsValidationError: Error, Equatable, Sendable {
+    case invalidTrackpadDrawDwellMs(Double)
     case invalidMinStrokeDistance(Double)
     case invalidMatchThreshold(Double)
     case invalidAmbiguityResolution(String)

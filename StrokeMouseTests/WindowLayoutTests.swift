@@ -42,12 +42,26 @@ final class WindowLayoutTests: XCTestCase {
 
     func testHalfAndQuarterFallbacksStayInsideUsableScreen() throws {
         let usable = CGRect(x: -1920, y: -1080, width: 1920, height: 1050)
+        let quarters: [WindowCommand] = [.tileTopLeft, .tileTopRight, .tileBottomLeft, .tileBottomRight]
         for command in WindowCommand.allCases {
             guard let layout = command.fallbackLayout else { continue }
             let frame = try layout.frame(in: usable)
             XCTAssertTrue(usable.contains(frame), "\(command)")
             XCTAssertEqual(frame.width * frame.height / (usable.width * usable.height),
-                           [.tileLeft, .tileRight, .tileTop, .tileBottom].contains(command) ? 0.5 : 0.25)
+                           quarters.contains(command) ? 0.25 : 0.5)
+        }
+    }
+
+    func testSideBySideArrangementsKeepTheirCategoryAndUseTheRequestedHalf() throws {
+        let usable = CGRect(x: -1920, y: -1080, width: 1920, height: 1050)
+        XCTAssertEqual(WindowCommand.multiWindowArrangements.filter { $0.fallbackLayout != nil },
+                       [.arrangeLeftAndRight, .arrangeRightAndLeft])
+        for (command, x) in [(WindowCommand.arrangeLeftAndRight, usable.minX), (.arrangeRightAndLeft, usable.midX)] {
+            XCTAssertEqual(WindowActionSelection.window(command).group, .arrangements)
+            XCTAssertEqual(WindowActionSelection.window(command).layoutHintKey, "window.sideBySideHint")
+            let layout = try XCTUnwrap(command.fallbackLayout)
+            XCTAssertEqual(try layout.frame(in: usable),
+                           CGRect(x: x, y: usable.minY, width: usable.width / 2, height: usable.height))
         }
     }
 

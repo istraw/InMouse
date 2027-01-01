@@ -341,7 +341,8 @@ struct GestureTestView: View {
         GroupBox {
             VStack(alignment: .leading, spacing: 8) {
                 TrackpadTouchPreview(
-                    contacts: appState.gestureRuntime.currentTouches
+                    contacts: appState.gestureRuntime.currentTouches,
+                    verticalScale: appState.gestureRuntime.currentTouchSurfaceAspect
                 )
                 .frame(height: 104)
 
@@ -818,6 +819,9 @@ private struct GesturePathPreview: View {
 
 private struct TrackpadTouchPreview: View {
     let contacts: [TrackpadTouchContact]
+    /// Magic Mouse contacts carry y in surface-width units; this brings them
+    /// back to 0...1 for drawing.
+    var verticalScale: CGFloat = 1
 
     var body: some View {
         Canvas { context, size in
@@ -832,7 +836,7 @@ private struct TrackpadTouchPreview: View {
             for contact in contacts where contact.phase.isActive {
                 let point = CGPoint(
                     x: min(size.width - 10, max(10, contact.position.x * size.width)),
-                    y: min(size.height - 10, max(10, (1 - contact.position.y) * size.height))
+                    y: min(size.height - 10, max(10, (1 - contact.position.y / max(verticalScale, 1)) * size.height))
                 )
                 let circle = Path(
                     ellipseIn: CGRect(

@@ -105,6 +105,111 @@ final class L10nTests: XCTestCase {
         XCTAssertEqual(zip(english, chinese).filter { $0 == $1 }.count, 0)
     }
 
+    func testDrawingControlsShipInEverySupportedLocale() {
+        let keys = [
+            "general.returnPointer", "general.returnPointerHint", "general.pointerReturnTiming",
+            "general.trackpadDrawDwell", "general.trackpadDrawDwellDuration", "general.trackpadDrawDwellHint",
+        ] + PointerReturnTiming.allCases.map { "general.pointerReturnTiming.\($0.rawValue)" }
+        for locale in LanguageOverride.explicitCatalogLocales {
+            L10n.apply(locale)
+            for key in keys {
+                XCTAssertFalse(L10n.string(key).isEmpty, "\(locale.rawValue) empty \(key)")
+                XCTAssertNotEqual(L10n.string(key), key, "\(locale.rawValue) unresolved \(key)")
+            }
+        }
+    }
+
+    func testMagicMouseStringsShipInEverySupportedLocale() throws {
+        let sharedHints = [
+            "trackpad.experimentalWarning", "trackpad.directEnabledHelp",
+            "trackpad.consent.message", "gestureTest.trackpadConsentMessage",
+            "gestureTest.directInstruction", "gestureTest.trackpadWaiting",
+        ]
+        let keys = [
+            "inputKind.magicMouseGesture", "gestures.inputFilter.magicMouse",
+            "editor.input.magicMouse", "gestures.add.magicMouse",
+            "magicMouse.tipTap.left", "magicMouse.tipTap.right",
+            "editor.magicMouse.category.tipTap", "editor.magicMouse.side",
+            "editor.magicMouse.tipTapHint", "editor.magicMouse.clickHint",
+            "editor.magicMouse.conflict.swipe", "editor.magicMouse.conflict.doubleTap",
+            "permissions.failure.multitouchWaiting", "permissions.failure.multitouchPartial",
+            "permissions.failure.magicMouseSender",
+        ] + sharedHints
+
+        for locale in LanguageOverride.explicitCatalogLocales {
+            // Inspect the shipped table directly so a fallback language cannot hide a missing key.
+            let directory = try XCTUnwrap(Bundle.main.url(forResource: locale.rawValue, withExtension: "lproj"))
+            let data = try Data(contentsOf: directory.appendingPathComponent("Localizable.strings"))
+            let strings = try PropertyListDecoder().decode([String: String].self, from: data)
+            L10n.apply(locale)
+            for key in keys {
+                let context = "\(locale.rawValue) \(key)"
+                let value = try XCTUnwrap(strings[key], context)
+                XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, context)
+                XCTAssertNotEqual(value, key, context)
+                XCTAssertEqual(L10n.string(key), value, context)
+                if sharedHints.contains(key) {
+                    XCTAssertTrue(value.contains("Magic Mouse"), context)
+                }
+            }
+        }
+    }
+
+    func testInteractionPolishStringsShipInEverySupportedLocale() {
+        let keys = [
+            "gestures.clearFilters",
+            "gestures.emptyAddAction",
+            "permissions.experimental",
+        ]
+        for locale in LanguageOverride.explicitCatalogLocales {
+            L10n.apply(locale)
+            for key in keys {
+                let value = L10n.string(key)
+                XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                XCTAssertNotEqual(value, key)
+            }
+        }
+    }
+
+    func testFinderOpenFolderStringsShipInEverySupportedLocale() throws {
+        let keys = [
+            "builtin.finderOpenFolder",
+            "builtin.chooseOpenFolder",
+            "builtin.openFolderHint",
+            "builtin.error.invalidFolder",
+        ]
+        for locale in LanguageOverride.explicitCatalogLocales {
+            let directory = try XCTUnwrap(Bundle.main.url(forResource: locale.rawValue, withExtension: "lproj"))
+            let data = try Data(contentsOf: directory.appendingPathComponent("Localizable.strings"))
+            let strings = try PropertyListDecoder().decode([String: String].self, from: data)
+            L10n.apply(locale)
+            for key in keys {
+                let context = "\(locale.rawValue) \(key)"
+                let value = try XCTUnwrap(strings[key], context)
+                XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, context)
+                XCTAssertNotEqual(value, key, context)
+                XCTAssertEqual(L10n.string(key), value, context)
+            }
+        }
+    }
+
+    func testBuiltinCategoryStringsShipInEverySupportedLocale() throws {
+        let keys = ["builtin.category"] + BuiltinCommandCategory.allCases.map(\.displayKey)
+        for locale in LanguageOverride.explicitCatalogLocales {
+            let directory = try XCTUnwrap(Bundle.main.url(forResource: locale.rawValue, withExtension: "lproj"))
+            let data = try Data(contentsOf: directory.appendingPathComponent("Localizable.strings"))
+            let strings = try PropertyListDecoder().decode([String: String].self, from: data)
+            L10n.apply(locale)
+            for key in keys {
+                let context = "\(locale.rawValue) \(key)"
+                let value = try XCTUnwrap(strings[key], context)
+                XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, context)
+                XCTAssertNotEqual(value, key, context)
+                XCTAssertEqual(L10n.string(key), value, context)
+            }
+        }
+    }
+
     func testAmbiguityResolutionStringsShipInEverySupportedLocale() {
         let keys = [
             "general.ambiguityResolution",
@@ -290,6 +395,33 @@ final class L10nTests: XCTestCase {
         XCTAssertEqual(
             LanguageOverride.japanese.resolvedCatalogLocale(preferredLanguages: ["fr"]),
             "ja"
+        )
+    }
+
+    @MainActor
+    func testAuthorizationPanelFollowsAppLanguageAndReturnToSystem() throws {
+        let suite = "L10nTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        defaults.set("en", forKey: PreferenceKey.language)
+        AppState.applyLocalization(from: defaults)
+        XCTAssertEqual(L10n.string("tab.gestures"), "Gestures")
+
+        let permissions = PermissionManager()
+        AppState.applyLocalization(from: defaults, to: permissions)
+        XCTAssertEqual(permissions.authorizationPanelLocaleIdentifier, "en")
+
+        defaults.set("zh-Hans", forKey: PreferenceKey.language)
+        AppState.applyLocalization(from: defaults, to: permissions)
+        XCTAssertEqual(permissions.authorizationPanelLocaleIdentifier, "zh-Hans")
+        XCTAssertEqual(L10n.string("tab.gestures"), "手势")
+
+        defaults.set("system", forKey: PreferenceKey.language)
+        AppState.applyLocalization(from: defaults, to: permissions)
+        XCTAssertEqual(
+            permissions.authorizationPanelLocaleIdentifier,
+            LanguageOverride.system.resolvedCatalogLocale()
         )
     }
 

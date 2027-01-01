@@ -18,11 +18,24 @@ extension PortableSettingsV1 {
             "hudStartPointRadius": .number(hudStartPointRadius),
             "showMatchToast": .bool(showMatchToast),
             "showMissToast": .bool(showMissToast),
-            "showLiveMismatchFeedback": .bool(showLiveMismatchFeedback),
+            // Resolve old and new backups as one choice, never two conflicting settings.
+            "hudColorMode": .string(resolvedHUDColorMode.rawValue),
             "hudMismatchLineColor": .string(hudMismatchLineColor),
         ]
         if let ambiguityResolution {
             values["ambiguityResolution"] = .string(ambiguityResolution)
+        }
+        if let returnPointer {
+            values["returnPointer"] = .bool(returnPointer)
+        }
+        if let trackpadDrawDwellEnabled {
+            values["trackpadDrawDwellEnabled"] = .bool(trackpadDrawDwellEnabled)
+        }
+        if let trackpadDrawDwellMs {
+            values["trackpadDrawDwellMs"] = .number(trackpadDrawDwellMs)
+        }
+        if let pointerReturnTiming {
+            values["pointerReturnTiming"] = .string(pointerReturnTiming.rawValue)
         }
         if let showLiveMatchHint {
             values["showLiveMatchHint"] = .bool(showLiveMatchHint)
@@ -44,6 +57,21 @@ extension PortableSettingsV1 {
                 throw ConfigurationSyncError.invalidStoredConfiguration
             }
             result.ambiguityResolution = rawValue
+        }
+        if values["returnPointer"] != nil {
+            result.returnPointer = try values.bool("returnPointer")
+        }
+        if values["trackpadDrawDwellEnabled"] != nil {
+            result.trackpadDrawDwellEnabled = try values.bool("trackpadDrawDwellEnabled")
+        }
+        if values["trackpadDrawDwellMs"] != nil {
+            result.trackpadDrawDwellMs = try values.number("trackpadDrawDwellMs")
+        }
+        if values["pointerReturnTiming"] != nil {
+            guard let timing = PointerReturnTiming(rawValue: try values.string("pointerReturnTiming")) else {
+                throw ConfigurationSyncError.invalidStoredConfiguration
+            }
+            result.pointerReturnTiming = timing
         }
         result.appearance = try values.string("appearance")
         result.menuBarIconStyle = try values.string("menuBarIconStyle")
@@ -71,9 +99,11 @@ extension PortableSettingsV1 {
         }
         result.showMatchToast = try values.bool("showMatchToast")
         result.showMissToast = try values.bool("showMissToast")
-        result.showLiveMismatchFeedback = try values.bool(
-            "showLiveMismatchFeedback"
-        )
+        guard let mode = HUDColorMode(rawValue: try values.string("hudColorMode")) else {
+            throw ConfigurationSyncError.invalidStoredConfiguration
+        }
+        result.hudColorMode = mode
+        result.showLiveMismatchFeedback = mode != .fixed
         result.hudMismatchLineColor = try values.string(
             "hudMismatchLineColor"
         )

@@ -171,7 +171,51 @@ final class WindowMaximizerTests: XCTestCase {
         XCTAssertTrue(ax.writes.isEmpty)
     }
 
-    func testUnsupportedMultiWindowArrangementNeverFallsBackToMovingOneWindow() async {
+    func testNativeSideBySideArrangementKeepsSystemMargins() async throws {
+        let ax = RecordingWindowAX()
+        var action = maximizer(ax)
+        let half = CGRect(x: 960, y: 30, width: 960, height: 1050)
+        let tiled = half.insetBy(dx: 8, dy: 8)
+        action.nativeCommand = { _, command in
+            XCTAssertEqual(command, "_zoomRightAndLeft:")
+            ax.frame = tiled
+            return true
+        }
+        let native = try await action.applySystemLayout(ax.window, command: .arrangeRightAndLeft, to: half)
+        XCTAssertTrue(native)
+        XCTAssertEqual(ax.frame, tiled)
+        XCTAssertTrue(ax.writes.isEmpty)
+    }
+
+    func testUnavailableSideBySideArrangementMovesOnlyCapturedWindowAndRestoresIt() async throws {
+        let usable = CGRect(x: 0, y: 30, width: 1920, height: 1050)
+        for (command, identifier) in [(WindowCommand.arrangeRightAndLeft, "_zoomRightAndLeft:"),
+                                      (.arrangeLeftAndRight, "_zoomLeftAndRight:")] {
+            let ax = RecordingWindowAX()
+            let original = ax.frame
+            let system = MacGestureTargetSystemClient()
+            var action = maximizer(ax)
+            var attempts: [String] = []
+            action.nativeCommand = { window, name in
+                XCTAssertTrue(CFEqual(window, ax.window))
+                attempts.append(name)
+                return false
+            }
+            let half = try XCTUnwrap(command.fallbackLayout).frame(in: usable)
+            for _ in 0..<2 {
+                try await system.performFrameChange(ax.window, using: action, nativeLayout: command) { _ in half }
+                XCTAssertEqual(ax.frame, half)
+            }
+            XCTAssertTrue(system.nativeFilledWindows.isEmpty)
+            XCTAssertEqual(system.previousFrames.first?.frame, original)
+            try await system.restoreWindowFrame(ax.window, using: action)
+            XCTAssertEqual(ax.frame, original)
+            XCTAssertEqual(attempts, [identifier, identifier])
+            XCTAssertTrue(ax.receivedWindows.allSatisfy { CFEqual($0, ax.window) })
+        }
+    }
+
+    func testUnsupportedFourWindowArrangementNeverFallsBackToMovingOneWindow() async {
         let ax = RecordingWindowAX()
         let original = ax.frame
         do {
