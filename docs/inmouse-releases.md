@@ -15,7 +15,7 @@ InMouse 使用独立的 Sparkle Ed25519 更新签名、公钥及 `com.istraw.inm
 
 ## 本机构建
 
-在 `project.yml` 更新 `MARKETING_VERSION` 与 `CURRENT_PROJECT_VERSION` 后生成工程。Build 独立于展示版本，必须高于所有已发布构建号。当前版本为 **0.1.3（1028）**。日常修改默认不自动发版，待用户明确要求后再统一发布。
+在 `project.yml` 更新 `MARKETING_VERSION` 与 `CURRENT_PROJECT_VERSION` 后生成工程。Build 独立于展示版本，必须高于所有已发布构建号。当前版本为 **0.1.4（1034）**。日常修改默认不自动发版，待用户明确要求后再统一发布。
 
 ```bash
 ./scripts/generate_project.sh
@@ -31,9 +31,18 @@ SPARKLE_PUBLIC_KEY='<项目公钥>' CODE_SIGN_IDENTITY='<签名证书>' ARCH=x86
 
 ## Apple 签名状态
 
-当前发布使用本机 Apple Development 证书签名，并使用独立 Ed25519 密钥签署更新档案；未进行 Apple 公证。首次从网络下载时，macOS 可能阻止启动，需要到“系统设置 → 隐私与安全性”允许打开。这与 Sparkle 更新包签名是两回事，不能宣称该包已通过 Developer ID 公证。
+当前发布使用本机 Apple Development 证书签名，并使用独立 Ed25519 密钥签署更新档案；未进行 Apple 公证。首次从网络下载时，macOS 可能阻止启动，需要按 [README_zh-Hans.md](../README_zh-Hans.md) 中“首次启动：开启‘任何来源’”一节，根据系统版本开启“任何来源”或单独放行 InMouse。这与 Sparkle 更新包签名是两回事，不能宣称该包已通过 Developer ID 公证。
 
 若需要常规对外分发体验，后续须配置 Developer ID Application 证书与公证凭据，并保留现有 Sparkle 密钥。现有 GitHub Actions Release 工作流改为手动触发，仅在对应发布证书／公证 secrets 配好后使用；本地发布不导出 Apple 证书私钥到 GitHub。
+
+## 0.1.4（build 1034）
+
+- 全面优化设置、手势编辑器、首次引导与状态栏界面的视觉和交互。
+- 新增 Magic Mouse 手势：二至四指轻点／轻点两下／点按／点按两下／四向滑动，以及双指捏合、张开和左右 TipTap，共 28 种。
+- 新增轨迹颜色模式（固定颜色或实时匹配结果）、手势完成后指针归位，以及触控板绘制停顿后自动执行（150–800 毫秒）。
+- macOS 原生多窗口排列不可用时，只把目标窗口移到所选半屏，不移动其他窗口。
+- 访达动作新增「打开指定文件夹…」，内置动作支持按操作分类筛选。
+- 含 Magic Mouse 手势的备份与导出使用配置格式 v11，旧版 InMouse 无法读取。
 
 ## 0.1.3（build 1028）
 

@@ -28,7 +28,28 @@ Requires **macOS 14 or later**. System window arrangements require macOS 15 or l
 
 Open the DMG and drag **InMouse.app** into **Applications**. On first launch, grant Accessibility permission in System Settings to enable global gestures and window actions.
 
-Current builds are signed with an Apple Development certificate and **have not been notarized by Apple**. If macOS blocks the first launch, allow the app in **System Settings → Privacy & Security**.
+### First launch: allow apps from Anywhere
+
+Current builds are signed with an Apple Development certificate and **have not been notarized by Apple**, so macOS Gatekeeper may block the first launch. Because of this, you need to allow apps from **Anywhere** (or explicitly allow InMouse in **Privacy & Security**). Please download InMouse only from this repository's [Releases](https://github.com/istraw/InMouse/releases) page.
+
+**macOS 15 Sequoia and later (including macOS 26 and newer)**
+
+1. Try to open InMouse once, then open **System Settings → Privacy & Security → Security**.
+2. Next to the InMouse notice, click **Open Anyway** (some versions show **Open**, then **Open Anyway**), and authenticate with Touch ID or your password. Starting with macOS 15, Control-clicking an app and choosing **Open** no longer bypasses Gatekeeper.
+3. To enable **Anywhere** for all apps, open Terminal and run:
+
+   ```bash
+   sudo spctl --global-disable
+   ```
+
+   Enter your Mac password (characters are not shown), then switch away from **Privacy & Security** and return — or reopen System Settings. Under **Allow applications from** (some versions say **Allow applications downloaded from**), choose **Anywhere**, and authenticate again.
+
+**macOS 14 Sonoma**
+
+1. Open **System Settings → Privacy & Security → Security** and choose **Anywhere** under **Allow applications from**. If **Anywhere** is not listed, open Terminal, run `sudo spctl --master-disable`, enter your Mac password, then choose **Anywhere** on the same settings page.
+2. Alternatively, in Finder, Control-click **InMouse.app**, choose **Open**, then confirm **Open** to allow this app only. This per-app shortcut is available in macOS 14 but was removed in macOS 15.
+
+> **Security note:** Choosing **Anywhere** turns off Gatekeeper checks for all apps. Enable it only when you trust the source of the app. After InMouse opens, you can return to **App Store & Known Developers** in **Privacy & Security** if you no longer need it.
 
 After installing, use **Check for Updates** in the app. Installers and update feeds are hosted in this repository, and update archives are signed with a dedicated Sparkle Ed25519 key.
 
